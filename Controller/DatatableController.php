@@ -28,7 +28,6 @@ use function count;
 use function explode;
 use function is_string;
 use function sprintf;
-use function strtolower;
 
 /**
  * Class DatatableController

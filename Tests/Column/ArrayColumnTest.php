@@ -49,9 +49,9 @@ final class ArrayColumnTest extends TestCase
     }
 
     /**
-     * @param object             $obj
-     * @param string             $name
-     * @param array<int, mixed>  $args
+     * @param object            $obj
+     * @param string            $name
+     * @param array<int, mixed> $args
      *
      * @return mixed
      * @throws ReflectionException

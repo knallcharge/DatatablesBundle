@@ -139,8 +139,6 @@ class ColumnBuilder
         $this->setTypeProperties($dql, $column);
         $this->addColumn($dql, $column);
 
-        $this->checkUnique();
-
         return $this;
     }
 
@@ -331,6 +329,7 @@ class ColumnBuilder
      * @param AbstractColumn $column
      *
      * @return void
+     * @throws Exception
      */
     private function addColumn($dql, AbstractColumn $column): void
     {
@@ -346,10 +345,14 @@ class ColumnBuilder
 
             // Use the Column-Index as data source for Columns with 'dql' === null
             if ($column->getDql() === null && $column->getData() === null) {
-                $column->setData($index);
+                $column->setData((string)$index);
             }
 
             if ($column->isUnique() === true) {
+                if (array_key_exists($column->getColumnType(), $this->uniqueColumns)) {
+                    throw new Exception('ColumnBuilder::addColumn(): Unique columns are only allowed once.');
+                }
+
                 $this->uniqueColumns[$column->getColumnType()] = $column;
             }
         }
@@ -402,19 +405,4 @@ class ColumnBuilder
         }
     }
 
-    /**
-     * Check unique.
-     *
-     * @return void
-     * @throws Exception
-     *
-     */
-    private function checkUnique(): void
-    {
-        $unique = $this->uniqueColumns;
-
-        if (count(array_unique($unique)) < count($unique)) {
-            throw new Exception('ColumnBuilder::checkUnique(): Unique columns are only allowed once.');
-        }
-    }
 }

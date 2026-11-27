@@ -18,6 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\Mapping\ClassMetadata;
+use Exception;
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -117,9 +118,11 @@ final class DatatableQueryBuilderTest extends TestCase
     }
 
     /**
+     * @param array<string, mixed> $requestParams
+     *
      * @throws InvalidArgumentException
      */
-    private function getDataTableQueryBuilder(string $entityName, string $shortName): void
+    private function getDataTableQueryBuilder(string $entityName, string $shortName, array $requestParams = []): DatatableQueryBuilder
     {
         $this->reflectionClass->method('getShortName')->willReturn($shortName);
         $this->classMetadata->method('getReflectionClass')->willReturn($this->reflectionClass);
@@ -138,6 +141,40 @@ final class DatatableQueryBuilderTest extends TestCase
         $this->dataTable->method('getFeatures')->willReturn($this->features);
         $this->dataTable->method('getAjax')->willReturn($this->ajax);
 
-        new DatatableQueryBuilder([], $this->dataTable);
+        return new DatatableQueryBuilder($requestParams, $this->dataTable);
+    }
+
+    /**
+     * This session added `MAX_PAGE_LENGTH`: an explicit "show all" request
+     * (`length = -1`) is now capped at 10000 rows instead of being truly
+     * unbounded.
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
+    public function testSetLimitCapsShowAllRequestAtMaxPageLength(): void
+    {
+        $this->queryBuilder->method('from')->willReturn($this->queryBuilder);
+        $this->queryBuilder->expects($this->once())->method('setFirstResult')->with(0)->willReturn($this->queryBuilder);
+        $this->queryBuilder->expects($this->once())->method('setMaxResults')->with(DatatableQueryBuilder::MAX_PAGE_LENGTH)->willReturn($this->queryBuilder);
+
+        $qb = $this->getDataTableQueryBuilder('\App\Entity\Account', 'Account', ['start' => 0, 'length' => DatatableQueryBuilder::DISABLE_PAGINATION]);
+        $qb->getBuiltQb();
+    }
+
+    /**
+     * A normal, explicit page length under the cap is passed through unchanged.
+     *
+     * @throws InvalidArgumentException
+     * @throws Exception
+     */
+    public function testSetLimitPassesThroughAnOrdinaryPageLength(): void
+    {
+        $this->queryBuilder->method('from')->willReturn($this->queryBuilder);
+        $this->queryBuilder->expects($this->once())->method('setFirstResult')->with(20)->willReturn($this->queryBuilder);
+        $this->queryBuilder->expects($this->once())->method('setMaxResults')->with(10)->willReturn($this->queryBuilder);
+
+        $qb = $this->getDataTableQueryBuilder('\App\Entity\Account', 'Account', ['start' => 20, 'length' => 10]);
+        $qb->getBuiltQb();
     }
 }

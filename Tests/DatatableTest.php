@@ -55,15 +55,15 @@ final class DatatableTest extends TestCase
         $twig                 = self::createStub(Environment::class);
 
         $entityManager = $this->getMockBuilder(EntityManager::class)
-                   ->disableOriginalConstructor()
-                   ->onlyMethods(
-                       ['getClassMetadata'],
-                   )
-                   ->getMock();
+                              ->disableOriginalConstructor()
+                              ->onlyMethods(
+                                  ['getClassMetadata'],
+                              )
+                              ->getMock();
 
         $entityManager->expects($this->once())
-           ->method('getClassMetadata')
-           ->willReturn($this->getClassMetadataMock());
+                      ->method('getClassMetadata')
+                      ->willReturn($this->getClassMetadataMock());
 
         $table = new $tableClass($authorizationChecker, $securityToken, $translator, $router, $entityManager, $twig);
 
@@ -84,16 +84,16 @@ final class DatatableTest extends TestCase
         $twig                 = self::createStub(Environment::class);
 
         $entityManager = $this->getMockBuilder(EntityManager::class)
-                   ->disableOriginalConstructor()
-                   ->onlyMethods(
-                       ['getClassMetadata'],
-                   )
-                   ->getMock();
+                              ->disableOriginalConstructor()
+                              ->onlyMethods(
+                                  ['getClassMetadata'],
+                              )
+                              ->getMock();
 
         // The constructor is expected to throw in validateName() before ever reaching
         // $entityManager->getClassMetadata(), since the name 'invalid.name' fails NAME_REGEX.
         $entityManager->expects($this->never())
-           ->method('getClassMetadata');
+                      ->method('getClassMetadata');
 
         $mock = $this->getMockBuilder(AbstractDatatable::class)
                      ->disableOriginalConstructor()
