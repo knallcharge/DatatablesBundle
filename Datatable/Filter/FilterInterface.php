@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -28,6 +29,7 @@ interface FilterInterface
      * Add an and condition.
      *
      * @param string $searchField
+     * @param string $searchValue
      * @param string $searchTypeOfField
      * @param int    $parameterCounter
      *

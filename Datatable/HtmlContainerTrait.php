@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -37,7 +38,7 @@ trait HtmlContainerTrait
     /**
      * @return string|null
      */
-    public function getStartHtml()
+    public function getStartHtml(): ?string
     {
         return $this->startHtml;
     }
@@ -45,9 +46,9 @@ trait HtmlContainerTrait
     /**
      * @param string|null $startHtml
      *
-     * @return $this
+     * @return self
      */
-    public function setStartHtml($startHtml)
+    public function setStartHtml($startHtml): self
     {
         $this->startHtml = $startHtml;
 
@@ -57,7 +58,7 @@ trait HtmlContainerTrait
     /**
      * @return string|null
      */
-    public function getEndHtml()
+    public function getEndHtml(): ?string
     {
         return $this->endHtml;
     }
@@ -65,9 +66,9 @@ trait HtmlContainerTrait
     /**
      * @param string|null $endHtml
      *
-     * @return $this
+     * @return self
      */
-    public function setEndHtml($endHtml)
+    public function setEndHtml($endHtml): self
     {
         $this->endHtml = $endHtml;
 

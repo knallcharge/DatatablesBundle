@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,18 +12,20 @@
 
 namespace Sg\DatatablesBundle\Datatable\Extension;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 use function array_key_exists;
+use function array_keys;
 use function in_array;
 use function is_string;
 
 /**
  * Class RowGroup
  */
-class RowGroup
+final class RowGroup
 {
     use OptionsTrait;
 
@@ -42,7 +45,7 @@ class RowGroup
      * Provide a function that can be used to control the data shown in the start grouping row.
      * Optional.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected $startRender;
 
@@ -50,7 +53,7 @@ class RowGroup
      * Provide a function that can be used to control the data shown in the end grouping row.
      * Optional.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     protected $endRender;
 
@@ -96,6 +99,7 @@ class RowGroup
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -109,7 +113,7 @@ class RowGroup
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setRequired('data_src');
         $resolver->setDefined('start_render');
@@ -143,7 +147,7 @@ class RowGroup
     /**
      * @return string
      */
-    public function getDataSrc()
+    public function getDataSrc(): string
     {
         return $this->dataSrc;
     }
@@ -155,9 +159,9 @@ class RowGroup
      * @throws Exception
      *
      */
-    public function setDataSrc($dataSrc)
+    public function setDataSrc($dataSrc): self
     {
-        if (is_string($dataSrc) && empty($dataSrc)) {
+        if (is_string($dataSrc) && ($dataSrc === '' || $dataSrc === '0')) {
             throw new Exception('RowGroup::setDataSrc(): the column name is empty.');
         }
 
@@ -167,26 +171,26 @@ class RowGroup
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
-    public function getStartRender()
+    public function getStartRender(): array
     {
         return $this->startRender;
     }
 
     /**
-     * @param string $startRender
+     * @param array<string, mixed> $startRender
      *
      * @return RowGroup
      * @throws Exception
      */
-    public function setStartRender($startRender)
+    public function setStartRender($startRender): self
     {
         if (array_key_exists('template', $startRender) === false) {
             throw new Exception('RowGroup::setStartRender(): The "template" option is required.');
         }
 
-        foreach ($startRender as $key => $value) {
+        foreach (array_keys($startRender) as $key) {
             if (in_array($key, ['template', 'vars'], true) === false) {
                 throw new Exception("RowGroup::setStartRender(): $key is not a valid option.");
             }
@@ -198,26 +202,26 @@ class RowGroup
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
-    public function getEndRender()
+    public function getEndRender(): array
     {
         return $this->endRender;
     }
 
     /**
-     * @param string $endRender
+     * @param array<string, mixed> $endRender
      *
      * @return RowGroup
      * @throws Exception
      */
-    public function setEndRender($endRender)
+    public function setEndRender($endRender): self
     {
         if (array_key_exists('template', $endRender) === false) {
             throw new Exception('RowGroup::setEndRender(): The "template" option is required.');
         }
 
-        foreach ($endRender as $key => $value) {
+        foreach (array_keys($endRender) as $key) {
             if (in_array($key, ['template', 'vars'], true) === false) {
                 throw new Exception("RowGroup::setEndRender(): $key is not a valid option.");
             }
@@ -231,7 +235,7 @@ class RowGroup
     /**
      * @return string
      */
-    public function getClassName()
+    public function getClassName(): string
     {
         return $this->className;
     }
@@ -242,9 +246,9 @@ class RowGroup
      * @return RowGroup
      * @throws Exception
      */
-    public function setClassName($className)
+    public function setClassName($className): self
     {
-        if (is_string($className) && empty($className)) {
+        if (is_string($className) && ($className === '' || $className === '0')) {
             throw new Exception('RowGroup::setClassName(): the class name is empty.');
         }
 
@@ -256,7 +260,7 @@ class RowGroup
     /**
      * @return string
      */
-    public function getEmptyDataGroup()
+    public function getEmptyDataGroup(): string
     {
         return $this->emptyDataGroup;
     }
@@ -267,9 +271,9 @@ class RowGroup
      * @return RowGroup
      * @throws Exception
      */
-    public function setEmptyDataGroup($emptyDataGroup)
+    public function setEmptyDataGroup($emptyDataGroup): self
     {
-        if (is_string($emptyDataGroup) && empty($emptyDataGroup)) {
+        if (is_string($emptyDataGroup) && ($emptyDataGroup === '' || $emptyDataGroup === '0')) {
             throw new Exception('RowGroup::setEmptyDataGroup(): the empty data group text is empty.');
         }
 
@@ -281,7 +285,7 @@ class RowGroup
     /**
      * @return bool
      */
-    public function getEnable()
+    public function getEnable(): bool
     {
         return $this->enable;
     }
@@ -291,7 +295,7 @@ class RowGroup
      *
      * @return RowGroup
      */
-    public function setEnable($enable)
+    public function setEnable($enable): self
     {
         $this->enable = $enable;
 
@@ -301,7 +305,7 @@ class RowGroup
     /**
      * @return string
      */
-    public function getEndClassName()
+    public function getEndClassName(): string
     {
         return $this->endClassName;
     }
@@ -312,9 +316,9 @@ class RowGroup
      * @return RowGroup
      * @throws Exception
      */
-    public function setEndClassName($endClassName)
+    public function setEndClassName($endClassName): self
     {
-        if (is_string($endClassName) && empty($endClassName)) {
+        if (is_string($endClassName) && ($endClassName === '' || $endClassName === '0')) {
             throw new Exception('RowGroup::setEndClassName(): the end class name is empty.');
         }
 
@@ -326,7 +330,7 @@ class RowGroup
     /**
      * @return string
      */
-    public function getStartClassName()
+    public function getStartClassName(): string
     {
         return $this->startClassName;
     }
@@ -337,9 +341,9 @@ class RowGroup
      * @return RowGroup
      * @throws Exception
      */
-    public function setStartClassName($startClassName)
+    public function setStartClassName($startClassName): self
     {
-        if (is_string($startClassName) && empty($startClassName)) {
+        if (is_string($startClassName) && ($startClassName === '' || $startClassName === '0')) {
             throw new Exception('RowGroup::setStartClassName(): the start class name is empty.');
         }
 

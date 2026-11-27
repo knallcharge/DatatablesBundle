@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -23,10 +24,16 @@ use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
+use function count;
+use function explode;
+use function is_string;
+use function sprintf;
+use function strtolower;
+
 /**
  * Class DatatableController
  */
-class DatatableController extends AbstractController
+final class DatatableController extends AbstractController
 {
     //-------------------------------------------------
     // Actions
@@ -47,12 +54,16 @@ class DatatableController extends AbstractController
     {
         if ($request->isXmlHttpRequest()) {
             // x-editable sends some default parameters
-            $pk    = $request->request->get('pk');       // entity primary key
-            $field = $request->request->get('name');  // e.g. comments.createdBy.username
-            $value = $request->request->get('value'); // the new value
+            $primaryKey = $request->request->get('pk');                                                                                               // entity primary key
+            $field      = $request->request->get(
+                'name',
+            );                                                                                                                                        // e.g. comments.createdBy.username
+            $value      = $request->request->get('value');                                                                                            // the new value
 
             // additional params
-            $entityClassName     = $request->request->get('entityClassName'); // e.g. AppBundle\Entity\Post
+            $entityClassName     = $request->request->get(
+                'entityClassName',
+            );                                                                                                                                        // e.g. AppBundle\Entity\Post
             $token               = $request->request->get('token');
             $originalTypeOfField = $request->request->get('originalTypeOfField');
             $path                = $request->request->get('path'); // for toMany - the current element
@@ -63,7 +74,16 @@ class DatatableController extends AbstractController
             }
 
             // get an object by its primary key
-            $entity = $this->getEntityByPk($entityClassName, $pk, $entityManager);
+            $entity = $this->getEntityByPk($entityClassName, $primaryKey, $entityManager);
+
+            // the application's own security voters decide whether this entity may be edited
+            $this->denyAccessUnlessGranted('EDIT', $entity);
+
+            $propertyPath = $path ?? $field;
+            if (!is_string($propertyPath) || $propertyPath === '') {
+                throw new AccessDeniedException('DatatableController::editAction(): No field given.');
+            }
+            $this->assertFieldIsEditable($entityClassName, $propertyPath, $entityManager);
 
             /** @var PropertyAccessor $accessor */
             $accessor = PropertyAccess::createPropertyAccessorBuilder()
@@ -74,7 +94,7 @@ class DatatableController extends AbstractController
             $value = $this->normalizeValue($originalTypeOfField, $value);
 
             // set new value
-            $path !== null ? $accessor->setValue($entity, $path, $value) : $accessor->setValue($entity, $field, $value);
+            $accessor->setValue($entity, $propertyPath, $value);
 
             // save all
             $entityManager->persist($entity);
@@ -94,15 +114,45 @@ class DatatableController extends AbstractController
      * Finds an object by its primary key / identifier.
      *
      * @param string $entityClassName
+     * @param mixed  $primaryKey
      */
-    private function getEntityByPk($entityClassName, $pk, EntityManagerInterface $entityManager): object
+    private function getEntityByPk($entityClassName, $primaryKey, EntityManagerInterface $entityManager): object
     {
-        $entity = $entityManager->getRepository($entityClassName)->find($pk);
+        $entity = $entityManager->getRepository($entityClassName)->find($primaryKey);
         if (!$entity) {
             throw $this->createNotFoundException('DatatableController::getEntityByPk(): The entity does not exist.');
         }
 
         return $entity;
+    }
+
+    /**
+     * Rejects a property path that does not resolve entirely to Doctrine-mapped
+     * fields/associations on $entityClassName, so the request cannot target
+     * unmapped properties or magic-call-only setters.
+     */
+    private function assertFieldIsEditable(string $entityClassName, string $propertyPath, EntityManagerInterface $entityManager): void
+    {
+        $metadata = $entityManager->getClassMetadata($entityClassName);
+        $segments = explode('.', $propertyPath);
+
+        foreach ($segments as $index => $segment) {
+            // strip the toMany '[index]' suffix produced by Helper::getPropertyPathObjectNotation(),
+            // e.g. 'comments[3]' => 'comments', so the association name itself can be validated
+            $segment = preg_replace('/\[\d+\]$/', '', $segment);
+
+            if (!$metadata->hasField($segment) && !$metadata->hasAssociation($segment)) {
+                throw new AccessDeniedException(sprintf('DatatableController::editAction(): "%s" is not an editable field.', $propertyPath));
+            }
+
+            if ($index < count($segments) - 1) {
+                if (!$metadata->hasAssociation($segment)) {
+                    throw new AccessDeniedException(sprintf('DatatableController::editAction(): "%s" is not an editable field.', $propertyPath));
+                }
+
+                $metadata = $entityManager->getClassMetadata($metadata->getAssociationTargetClass($segment));
+            }
+        }
     }
 
     /**
@@ -114,7 +164,7 @@ class DatatableController extends AbstractController
     {
         switch ($originalTypeOfField) {
             case Types::DATETIME_MUTABLE:
-                $value = new DateTime($value);
+                $value = ($value === null || $value === '') ? null : new DateTime($value);
                 break;
             case Types::BOOLEAN:
                 $value = $this->strToBool($value);
@@ -145,7 +195,7 @@ class DatatableController extends AbstractController
      */
     private function strToBool(string $str): ?bool
     {
-        $str = strtolower($str);
+        $str = mb_strtolower($str);
 
         if ($str === 'null') {
             return null;

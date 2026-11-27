@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,7 +13,9 @@
 namespace Sg\DatatablesBundle\Datatable\Editable;
 
 use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -41,7 +44,7 @@ abstract class AbstractEditable implements EditableInterface
      * Additional params for submit It is appended to original ajax data (pk, name and value).
      * Default: null.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $params;
 
@@ -99,7 +102,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @var string
      */
-    protected $pk;
+    protected $primaryKey;
 
     //-------------------------------------------------
     // Custom Options
@@ -113,7 +116,7 @@ abstract class AbstractEditable implements EditableInterface
     protected $editableIf;
 
     /**
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct()
     {
@@ -127,6 +130,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function callEditableIfClosure(array $row = [])
     {
         if ($this->editableIf instanceof Closure) {
@@ -139,14 +143,16 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getPk()
     {
-        return $this->pk;
+        return $this->primaryKey;
     }
 
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getEmptyText()
     {
         return $this->emptyText;
@@ -183,7 +189,7 @@ abstract class AbstractEditable implements EditableInterface
         $resolver->setAllowedTypes('mode', 'string');
         $resolver->setAllowedTypes('name', ['string', 'null']);
         $resolver->setAllowedTypes('pk', 'string');
-        $resolver->setAllowedTypes('editable_if', ['Closure', 'null']);
+        $resolver->setAllowedTypes('editable_if', [Closure::class, 'null']);
 
         $resolver->setAllowedValues('mode', ['popup', 'inline']);
 
@@ -197,7 +203,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return string
      */
-    public function getUrl()
+    public function getUrl(): string
     {
         return $this->url;
     }
@@ -207,7 +213,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setUrl($url)
+    public function setUrl($url): self
     {
         $this->url = $url;
 
@@ -215,19 +221,19 @@ abstract class AbstractEditable implements EditableInterface
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getParams()
+    public function getParams(): ?array
     {
         return $this->params;
     }
 
     /**
-     * @param array|null $params
+     * @param array<string, mixed>|null $params
      *
      * @return $this
      */
-    public function setParams($params)
+    public function setParams($params): self
     {
         $this->params = $params;
 
@@ -237,7 +243,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return string|null
      */
-    public function getDefaultValue()
+    public function getDefaultValue(): ?string
     {
         return $this->defaultValue;
     }
@@ -247,7 +253,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setDefaultValue($defaultValue)
+    public function setDefaultValue($defaultValue): self
     {
         $this->defaultValue = $defaultValue;
 
@@ -257,7 +263,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return string
      */
-    public function getEmptyClass()
+    public function getEmptyClass(): string
     {
         return $this->emptyClass;
     }
@@ -267,7 +273,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setEmptyClass($emptyClass)
+    public function setEmptyClass($emptyClass): self
     {
         $this->emptyClass = $emptyClass;
 
@@ -279,7 +285,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setEmptyText($emptyText)
+    public function setEmptyText($emptyText): self
     {
         $this->emptyText = $emptyText;
 
@@ -289,7 +295,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return string
      */
-    public function getHighlight()
+    public function getHighlight(): string
     {
         return $this->highlight;
     }
@@ -299,7 +305,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setHighlight($highlight)
+    public function setHighlight($highlight): self
     {
         $this->highlight = $highlight;
 
@@ -309,7 +315,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return string
      */
-    public function getMode()
+    public function getMode(): string
     {
         return $this->mode;
     }
@@ -319,7 +325,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setMode($mode)
+    public function setMode($mode): self
     {
         $this->mode = $mode;
 
@@ -329,7 +335,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return string|null
      */
-    public function getName()
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -339,7 +345,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setName($name)
+    public function setName($name): self
     {
         $this->name = $name;
 
@@ -347,13 +353,13 @@ abstract class AbstractEditable implements EditableInterface
     }
 
     /**
-     * @param string $pk
+     * @param string $primaryKey
      *
      * @return $this
      */
-    public function setPk($pk)
+    public function setPk($primaryKey): self
     {
-        $this->pk = $pk;
+        $this->primaryKey = $primaryKey;
 
         return $this;
     }
@@ -361,7 +367,7 @@ abstract class AbstractEditable implements EditableInterface
     /**
      * @return Closure|null
      */
-    public function getEditableIf()
+    public function getEditableIf(): ?callable
     {
         return $this->editableIf;
     }
@@ -371,7 +377,7 @@ abstract class AbstractEditable implements EditableInterface
      *
      * @return $this
      */
-    public function setEditableIf($editableIf)
+    public function setEditableIf($editableIf): self
     {
         $this->editableIf = $editableIf;
 

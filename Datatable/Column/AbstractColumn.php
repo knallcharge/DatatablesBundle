@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,10 +12,13 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Doctrine\DBAL\Types\Type as DoctrineType;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Exception;
 use JsonException;
+use Override;
 use Sg\DatatablesBundle\Datatable\AddIfTrait;
 use Sg\DatatablesBundle\Datatable\Editable\EditableInterface;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
@@ -135,7 +139,7 @@ abstract class AbstractColumn implements ColumnInterface
      * DataTables default: Takes the index value of the column automatically.
      * Default: null.
      *
-     * @var array|int|null
+     * @var array<int, int>|int|null
      */
     protected $orderData;
 
@@ -144,7 +148,7 @@ abstract class AbstractColumn implements ColumnInterface
      * DataTables default: ['asc', 'desc']
      * Default: null.
      *
-     * @var array|null
+     * @var array<int, string>|null
      */
     protected $orderSequence;
 
@@ -283,7 +287,7 @@ abstract class AbstractColumn implements ColumnInterface
      * The type of association.
      * Is set in the ColumnBuilder.
      *
-     * @var array|null
+     * @var array<int, int>|null
      */
     protected $typeOfAssociation;
 
@@ -309,6 +313,8 @@ abstract class AbstractColumn implements ColumnInterface
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
     public function configureOptions(OptionsResolver $resolver)
     {
@@ -349,7 +355,7 @@ abstract class AbstractColumn implements ColumnInterface
         $resolver->setAllowedTypes('title', ['null', 'string']);
         $resolver->setAllowedTypes('visible', 'bool');
         $resolver->setAllowedTypes('width', ['null', 'string']);
-        $resolver->setAllowedTypes('add_if', ['null', 'Closure']);
+        $resolver->setAllowedTypes('add_if', ['null', Closure::class]);
         $resolver->setAllowedTypes('join_type', 'string');
         $resolver->setAllowedTypes('type_of_field', ['null', 'string']);
         $resolver->setAllowedTypes('responsive_priority', ['null', 'int']);
@@ -369,6 +375,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function dqlConstraint($dql)
     {
         if ($this->isCustomDql() === true) {
@@ -381,6 +388,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isUnique()
     {
         return false;
@@ -389,6 +397,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isAssociation(): bool
     {
         return (str_contains((string)$this->dql, '.'));
@@ -397,6 +406,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isToManyAssociation(): bool
     {
         if ($this->typeOfAssociation !== null && $this->isAssociation() === true) {
@@ -409,6 +419,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isSelectColumn()
     {
         return true;
@@ -417,6 +428,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getOptionsTemplate()
     {
         return '@SgDatatables/column/column.html.twig';
@@ -425,6 +437,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function addDataToOutputArray(array &$row)
     {
         return null;
@@ -432,7 +445,10 @@ abstract class AbstractColumn implements ColumnInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return void
      */
+    #[Override]
     public function renderCellContent(array &$row)
     {
         $this->isToManyAssociation() ? $this->renderToMany($row) : $this->renderSingleField($row);
@@ -440,7 +456,10 @@ abstract class AbstractColumn implements ColumnInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return string|null
      */
+    #[Override]
     public function renderPostCreateDatatableJsContent()
     {
         return null;
@@ -448,7 +467,10 @@ abstract class AbstractColumn implements ColumnInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return array<int, int>|null
      */
+    #[Override]
     public function allowedPositions()
     {
         return null;
@@ -457,6 +479,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnType()
     {
         return self::DATA_COLUMN;
@@ -465,9 +488,10 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isEditableContentRequired(array $row)
     {
-        return isset($this->editable) && $this->editable instanceof EditableInterface && $this->editable->callEditableIfClosure($row) === true;
+        return $this->editable instanceof EditableInterface && $this->editable->callEditableIfClosure($row) === true;
     }
 
     //-------------------------------------------------
@@ -477,7 +501,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getCellType()
+    public function getCellType(): ?string
     {
         return $this->cellType;
     }
@@ -487,7 +511,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setCellType($cellType)
+    public function setCellType($cellType): self
     {
         $this->cellType = $cellType;
 
@@ -497,7 +521,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getClassName()
+    public function getClassName(): ?string
     {
         return $this->className;
     }
@@ -507,7 +531,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setClassName($className)
+    public function setClassName($className): self
     {
         $this->className = $className;
 
@@ -517,7 +541,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getContentPadding()
+    public function getContentPadding(): ?string
     {
         return $this->contentPadding;
     }
@@ -527,7 +551,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setContentPadding($contentPadding)
+    public function setContentPadding($contentPadding): self
     {
         $this->contentPadding = $contentPadding;
 
@@ -537,7 +561,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getData()
+    public function getData(): ?string
     {
         return $this->data;
     }
@@ -547,7 +571,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setData($data)
+    public function setData($data): self
     {
         $this->data = $data;
 
@@ -557,7 +581,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getDefaultContent()
+    public function getDefaultContent(): ?string
     {
         return $this->defaultContent;
     }
@@ -567,7 +591,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setDefaultContent($defaultContent)
+    public function setDefaultContent($defaultContent): self
     {
         $this->defaultContent = $defaultContent;
 
@@ -577,7 +601,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getName()
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -587,7 +611,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setName($name)
+    public function setName($name): self
     {
         $this->name = $name;
 
@@ -607,7 +631,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setOrderable($orderable)
+    public function setOrderable($orderable): self
     {
         $this->orderable = $orderable;
 
@@ -615,7 +639,7 @@ abstract class AbstractColumn implements ColumnInterface
     }
 
     /**
-     * @return array|int|null
+     * @return int|string|null
      * @throws JsonException
      */
     public function getOrderData()
@@ -628,11 +652,11 @@ abstract class AbstractColumn implements ColumnInterface
     }
 
     /**
-     * @param array|int|null $orderData
+     * @param array<int, int>|int|null $orderData
      *
      * @return $this
      */
-    public function setOrderData($orderData)
+    public function setOrderData($orderData): self
     {
         $this->orderData = $orderData;
 
@@ -640,7 +664,7 @@ abstract class AbstractColumn implements ColumnInterface
     }
 
     /**
-     * @return array|null
+     * @return string|null
      * @throws JsonException
      */
     public function getOrderSequence()
@@ -653,11 +677,11 @@ abstract class AbstractColumn implements ColumnInterface
     }
 
     /**
-     * @param array|null $orderSequence
+     * @param array<int, string>|null $orderSequence
      *
      * @return $this
      */
-    public function setOrderSequence($orderSequence)
+    public function setOrderSequence($orderSequence): self
     {
         $this->orderSequence = $orderSequence;
 
@@ -677,7 +701,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setSearchable($searchable)
+    public function setSearchable($searchable): self
     {
         $this->searchable = $searchable;
 
@@ -687,7 +711,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getTitle()
+    public function getTitle(): ?string
     {
         return $this->title;
     }
@@ -697,7 +721,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setTitle($title)
+    public function setTitle($title): self
     {
         $this->title = $title;
 
@@ -707,7 +731,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return bool
      */
-    public function getVisible()
+    public function getVisible(): bool
     {
         return $this->visible;
     }
@@ -717,7 +741,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setVisible($visible)
+    public function setVisible($visible): self
     {
         $this->visible = $visible;
 
@@ -727,7 +751,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getWidth()
+    public function getWidth(): ?string
     {
         return $this->width;
     }
@@ -737,7 +761,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setWidth($width)
+    public function setWidth($width): self
     {
         $this->width = $width;
 
@@ -749,7 +773,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return string
      */
-    public function getJoinType()
+    public function getJoinType(): string
     {
         return $this->joinType;
     }
@@ -761,7 +785,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setJoinType($joinType)
+    public function setJoinType($joinType): self
     {
         $this->joinType = $joinType;
 
@@ -773,7 +797,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return string|null
      */
-    public function getTypeOfField()
+    public function getTypeOfField(): ?string
     {
         return $this->typeOfField;
     }
@@ -785,7 +809,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setTypeOfField($typeOfField)
+    public function setTypeOfField($typeOfField): self
     {
         $this->typeOfField = $typeOfField;
 
@@ -795,7 +819,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return int|null
      */
-    public function getResponsivePriority()
+    public function getResponsivePriority(): ?int
     {
         return $this->responsivePriority;
     }
@@ -805,7 +829,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setResponsivePriority($responsivePriority)
+    public function setResponsivePriority($responsivePriority): self
     {
         $this->responsivePriority = $responsivePriority;
 
@@ -815,7 +839,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getDql()
+    public function getDql(): ?string
     {
         return $this->dql;
     }
@@ -827,7 +851,7 @@ abstract class AbstractColumn implements ColumnInterface
      * @throws Exception
      *
      */
-    public function setDql($dql)
+    public function setDql($dql): self
     {
         if ($this->dqlConstraint($dql) === true) {
             $this->dql = $dql;
@@ -841,7 +865,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return bool
      */
-    public function isCustomDql()
+    public function isCustomDql(): bool
     {
         return $this->customDql;
     }
@@ -851,7 +875,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setCustomDql($customDql)
+    public function setCustomDql($customDql): self
     {
         $this->customDql = $customDql;
 
@@ -861,7 +885,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return Environment
      */
-    public function getTwig()
+    public function getTwig(): Environment
     {
         return $this->twig;
     }
@@ -869,7 +893,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return $this
      */
-    public function setTwig(Environment $twig)
+    public function setTwig(Environment $twig): self
     {
         $this->twig = $twig;
 
@@ -879,7 +903,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return RouterInterface
      */
-    public function getRouter()
+    public function getRouter(): RouterInterface
     {
         return $this->router;
     }
@@ -887,7 +911,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return $this
      */
-    public function setRouter(RouterInterface $router)
+    public function setRouter(RouterInterface $router): self
     {
         $this->router = $router;
 
@@ -897,7 +921,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return int
      */
-    public function getIndex()
+    public function getIndex(): int
     {
         return $this->index;
     }
@@ -907,7 +931,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setIndex($index)
+    public function setIndex($index): self
     {
         $this->index = $index;
 
@@ -917,7 +941,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string
      */
-    public function getDatatableName()
+    public function getDatatableName(): string
     {
         return $this->datatableName;
     }
@@ -927,7 +951,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setDatatableName($datatableName)
+    public function setDatatableName($datatableName): self
     {
         $this->datatableName = $datatableName;
 
@@ -937,7 +961,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string
      */
-    public function getEntityClassName()
+    public function getEntityClassName(): string
     {
         return $this->entityClassName;
     }
@@ -947,7 +971,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setEntityClassName($entityClassName)
+    public function setEntityClassName($entityClassName): self
     {
         $this->entityClassName = $entityClassName;
 
@@ -955,19 +979,19 @@ abstract class AbstractColumn implements ColumnInterface
     }
 
     /**
-     * @return array|null
+     * @return array<int, int>|null
      */
-    public function getTypeOfAssociation()
+    public function getTypeOfAssociation(): ?array
     {
         return $this->typeOfAssociation;
     }
 
     /**
-     * @param array|null $typeOfAssociation
+     * @param array<int, int>|null $typeOfAssociation
      *
      * @return $this
      */
-    public function setTypeOfAssociation($typeOfAssociation)
+    public function setTypeOfAssociation($typeOfAssociation): self
     {
         $this->typeOfAssociation = $typeOfAssociation;
 
@@ -981,8 +1005,12 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function addTypeOfAssociation($typeOfAssociation)
+    public function addTypeOfAssociation($typeOfAssociation): self
     {
+        if ($this->typeOfAssociation === null) {
+            $this->typeOfAssociation = [];
+        }
+
         $this->typeOfAssociation[] = $typeOfAssociation;
 
         return $this;
@@ -991,7 +1019,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return string|null
      */
-    public function getOriginalTypeOfField()
+    public function getOriginalTypeOfField(): ?string
     {
         return $this->originalTypeOfField;
     }
@@ -1001,7 +1029,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setOriginalTypeOfField($originalTypeOfField)
+    public function setOriginalTypeOfField($originalTypeOfField): self
     {
         $this->originalTypeOfField = $originalTypeOfField;
 
@@ -1011,7 +1039,7 @@ abstract class AbstractColumn implements ColumnInterface
     /**
      * @return bool
      */
-    public function getSentInResponse()
+    public function getSentInResponse(): bool
     {
         return $this->sentInResponse;
     }
@@ -1021,7 +1049,7 @@ abstract class AbstractColumn implements ColumnInterface
      *
      * @return $this
      */
-    public function setSentInResponse($sentInResponse)
+    public function setSentInResponse($sentInResponse): self
     {
         $this->sentInResponse = $sentInResponse;
 

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,14 +13,16 @@
 namespace Sg\DatatablesBundle\Tests\Response;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadataFactory;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\Mapping\ClassMetadata;
-use Doctrine\Persistence\Mapping\ClassMetadataFactory;
+use Override;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Prophecy\Prophecy\ObjectProphecy;
 use Psr\Cache\InvalidArgumentException;
 use ReflectionClass;
 use Sg\DatatablesBundle\Datatable\Ajax;
@@ -33,106 +36,108 @@ use Sg\DatatablesBundle\Response\DatatableQueryBuilder;
  * Class DatatableQueryBuilderTest
  *
  * @internal
- * @coversNothing
  */
+#[CoversNothing]
 final class DatatableQueryBuilderTest extends TestCase
 {
-    /** @var EntityManagerInterface|ObjectProphecy */
+    /** @var EntityManagerInterface&Stub */
     private $entityManager;
 
-    /** @var ClassMetadataFactory|ObjectProphecy */
+    /** @var ClassMetadataFactory&Stub */
     private $classMetadataFactory;
 
-    /** @var Connection|ObjectProphecy */
+    /** @var Connection&Stub */
     private $connection;
 
-    /** @var ObjectProphecy|QueryBuilder */
+    /** @var QueryBuilder&MockObject */
     private $queryBuilder;
 
-    /** @var ClassMetadata|ObjectProphecy */
+    /** @var ClassMetadata<object>&Stub */
     private $classMetadata;
 
-    /** @var ObjectProphecy|ReflectionClass */
+    /** @var ReflectionClass<object>&Stub */
     private $reflectionClass;
 
-    /** @var ColumnBuilder|ObjectProphecy */
+    /** @var ColumnBuilder&Stub */
     private $columnBuilder;
 
-    /** @var ObjectProphecy|Options */
+    /** @var Options&Stub */
     private $options;
 
-    /** @var Features|ObjectProphecy */
+    /** @var Features&Stub */
     private $features;
 
-    /** @var Ajax|ObjectProphecy */
+    /** @var Ajax&Stub */
     private $ajax;
 
-    /** @var DatatableInterface|ObjectProphecy */
+    /** @var DatatableInterface&Stub */
     private $dataTable;
 
     /**
      * {@inheritdoc}
      */
+    #[Override]
     protected function setUp(): void
     {
-        $this->entityManager        = $this->prophesize(EntityManagerInterface::class);
-        $this->classMetadataFactory = $this->prophesize(ClassMetadataFactory::class);
-        $this->connection           = $this->prophesize(Connection::class);
-        $this->queryBuilder         = $this->prophesize(QueryBuilder::class);
-        $this->classMetadata        = $this->prophesize(ClassMetadata::class);
-        $this->reflectionClass      = $this->prophesize(ReflectionClass::class);
-        $this->columnBuilder        = $this->prophesize(ColumnBuilder::class);
-        $this->options              = $this->prophesize(Options::class);
-        $this->features             = $this->prophesize(Features::class);
-        $this->ajax                 = $this->prophesize(Ajax::class);
-        $this->dataTable            = $this->prophesize(DatatableInterface::class);
+        $this->entityManager        = self::createStub(EntityManagerInterface::class);
+        $this->classMetadataFactory = self::createStub(ClassMetadataFactory::class);
+        $this->connection           = self::createStub(Connection::class);
+        $this->queryBuilder         = $this->createMock(QueryBuilder::class);
+        $this->classMetadata        = self::createStub(ClassMetadata::class);
+        $this->reflectionClass      = self::createStub(ReflectionClass::class);
+        $this->columnBuilder        = self::createStub(ColumnBuilder::class);
+        $this->options              = self::createStub(Options::class);
+        $this->features             = self::createStub(Features::class);
+        $this->ajax                 = self::createStub(Ajax::class);
+        $this->dataTable            = self::createStub(DatatableInterface::class);
     }
 
     /**
      * @throws InvalidArgumentException
-     * @throws Exception
      */
-    public function testUsingAPrefixedAliasWhenShortNameIsAReservedWord()
+    public function testUsingAPrefixedAliasWhenShortNameIsAReservedWord(): void
     {
         $entityName = '\App\Entity\Order';
         $shortName  = 'Order';
-        $this->queryBuilder->from($entityName, '_order')->willReturn($this->queryBuilder)->shouldBeCalled();
-
-        $this->getDataTableQueryBuilder($entityName, $shortName);
-    }
-
-    public function testUsingTheSortNameWhenShortNameIsNotAReservedWord()
-    {
-        $entityName = '\App\Entity\Account';
-        $shortName  = 'Account';
-        $this->queryBuilder->from($entityName, 'account')->willReturn($this->queryBuilder)->shouldBeCalled();
+        $this->queryBuilder->expects($this->once())->method('from')->with($entityName, '_order')->willReturn($this->queryBuilder);
 
         $this->getDataTableQueryBuilder($entityName, $shortName);
     }
 
     /**
-     * @throws Exception
+     * @throws InvalidArgumentException
+     */
+    public function testUsingTheSortNameWhenShortNameIsNotAReservedWord(): void
+    {
+        $entityName = '\App\Entity\Account';
+        $shortName  = 'Account';
+        $this->queryBuilder->expects($this->once())->method('from')->with($entityName, 'account')->willReturn($this->queryBuilder);
+
+        $this->getDataTableQueryBuilder($entityName, $shortName);
+    }
+
+    /**
      * @throws InvalidArgumentException
      */
     private function getDataTableQueryBuilder(string $entityName, string $shortName): void
     {
-        $this->reflectionClass->getShortName()->willReturn($shortName);
-        $this->classMetadata->getReflectionClass()->willReturn($this->reflectionClass->reveal());
-        $this->classMetadata->getIdentifierFieldNames()->willReturn([]);
-        $this->classMetadataFactory->getMetadataFor($entityName)->willReturn($this->classMetadata->reveal());
-        $this->connection->getDatabasePlatform()->willReturn(new MySQLPlatform());
-        $this->entityManager->getMetadataFactory()->willReturn($this->classMetadataFactory->reveal());
-        $this->entityManager->createQueryBuilder()->willReturn($this->queryBuilder->reveal());
-        $this->entityManager->getConnection()->willreturn($this->connection->reveal());
-        $this->columnBuilder->getColumns()->willReturn([]);
-        $this->columnBuilder->getColumnNames()->willReturn([]);
-        $this->dataTable->getEntity()->willReturn($entityName);
-        $this->dataTable->getEntityManager()->willReturn($this->entityManager->reveal());
-        $this->dataTable->getColumnBuilder()->willReturn($this->columnBuilder->reveal());
-        $this->dataTable->getOptions()->willReturn($this->options->reveal());
-        $this->dataTable->getFeatures()->willReturn($this->features->reveal());
-        $this->dataTable->getAjax()->willReturn($this->ajax->reveal());
+        $this->reflectionClass->method('getShortName')->willReturn($shortName);
+        $this->classMetadata->method('getReflectionClass')->willReturn($this->reflectionClass);
+        $this->classMetadata->method('getIdentifierFieldNames')->willReturn([]);
+        $this->classMetadataFactory->method('getMetadataFor')->willReturn($this->classMetadata);
+        $this->connection->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
+        $this->entityManager->method('getMetadataFactory')->willReturn($this->classMetadataFactory);
+        $this->entityManager->method('createQueryBuilder')->willReturn($this->queryBuilder);
+        $this->entityManager->method('getConnection')->willReturn($this->connection);
+        $this->columnBuilder->method('getColumns')->willReturn([]);
+        $this->columnBuilder->method('getColumnNames')->willReturn([]);
+        $this->dataTable->method('getEntity')->willReturn($entityName);
+        $this->dataTable->method('getEntityManager')->willReturn($this->entityManager);
+        $this->dataTable->method('getColumnBuilder')->willReturn($this->columnBuilder);
+        $this->dataTable->method('getOptions')->willReturn($this->options);
+        $this->dataTable->method('getFeatures')->willReturn($this->features);
+        $this->dataTable->method('getAjax')->willReturn($this->ajax);
 
-        new DatatableQueryBuilder([], $this->dataTable->reveal());
+        new DatatableQueryBuilder([], $this->dataTable);
     }
 }

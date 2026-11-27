@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -24,11 +25,12 @@ use function array_key_exists;
 use function count;
 use function is_array;
 use function is_int;
+use function sprintf;
 
 /**
  * Class DatatableResponse
  */
-class DatatableResponse
+final class DatatableResponse
 {
     /**
      * The current Request.
@@ -40,7 +42,7 @@ class DatatableResponse
     /**
      * $_GET or $_POST parameters.
      *
-     * @var array
+     * @var array<string, mixed>
      */
     private $requestParams;
 
@@ -75,7 +77,7 @@ class DatatableResponse
      * @throws Exception
      *
      */
-    public function setDatatable(DatatableInterface $datatable)
+    public function setDatatable(DatatableInterface $datatable): self
     {
         $val = $this->validateColumnsPositions($datatable);
         if (is_int($val)) {
@@ -92,11 +94,11 @@ class DatatableResponse
      * Get DatatableQueryBuilder instance.
      *
      * @return DatatableQueryBuilder
-     * @throws InvalidArgumentException
+     * @throws Exception|InvalidArgumentException
      */
-    public function getDatatableQueryBuilder()
+    public function getDatatableQueryBuilder(): DatatableQueryBuilder
     {
-        return $this->datatableQueryBuilder ?: $this->createDatatableQueryBuilder();
+        return $this->datatableQueryBuilder ?? $this->createDatatableQueryBuilder();
     }
 
     //-------------------------------------------------
@@ -110,11 +112,11 @@ class DatatableResponse
      * @param bool $outputWalkers
      * @param bool $fetchJoinCollection
      *
-     * @return array
+     * @return array<string, mixed>
      * @throws Exception
      *
      */
-    public function getData($countAllResults = true, $outputWalkers = false, $fetchJoinCollection = true)
+    public function getData($countAllResults = true, $outputWalkers = false, $fetchJoinCollection = true): array
     {
         if ($this->datatable === null) {
             throw new Exception('DatatableResponse::getResponse(): Set a Datatable class with setDatatable().');
@@ -148,7 +150,7 @@ class DatatableResponse
      * @throws Exception
      *
      */
-    public function getResponse($countAllResults = true, $outputWalkers = false, $fetchJoinCollection = true)
+    public function getResponse($countAllResults = true, $outputWalkers = false, $fetchJoinCollection = true): JsonResponse
     {
         return new JsonResponse($this->getData($countAllResults, $outputWalkers, $fetchJoinCollection));
     }
@@ -161,16 +163,15 @@ class DatatableResponse
      * Create a new DatatableQueryBuilder instance.
      *
      * @return DatatableQueryBuilder
-     * @throws Exception
-     * @throws InvalidArgumentException
+     * @throws Exception|InvalidArgumentException
      */
-    private function createDatatableQueryBuilder()
+    private function createDatatableQueryBuilder(): DatatableQueryBuilder
     {
         if ($this->datatable === null) {
             throw new Exception('DatatableResponse::getDatatableQueryBuilder(): Set a Datatable class with setDatatable().');
         }
 
-        $this->requestParams         = $this->getRequestParams();
+        $this->requestParams         = $this->getRequestParams($this->datatable);
         $this->datatableQueryBuilder = new DatatableQueryBuilder($this->requestParams, $this->datatable);
 
         return $this->datatableQueryBuilder;
@@ -179,20 +180,18 @@ class DatatableResponse
     /**
      * Get request params.
      *
-     * @return array
+     * @return array<string, mixed>
+     * @throws Exception
      */
-    private function getRequestParams()
+    private function getRequestParams(DatatableInterface $datatable): array
     {
-        $parameterBag = null;
-        $type         = $this->datatable->getAjax()->getMethod();
+        $type = $datatable->getAjax()->getMethod();
 
-        if (strtoupper($type) === 'GET') {
-            $parameterBag = $this->request->query;
-        }
-
-        if (strtoupper($type) === 'POST') {
-            $parameterBag = $this->request->request;
-        }
+        $parameterBag = match (mb_strtoupper($type)) {
+            'GET'   => $this->request->query,
+            'POST'  => $this->request->request,
+            default => throw new Exception(sprintf('DatatableResponse::getRequestParams(): Unsupported Ajax method "%s".', $type)),
+        };
 
         return $parameterBag->all();
     }

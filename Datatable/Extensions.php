@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Sg\DatatablesBundle\Datatable\Extension\Buttons;
 use Sg\DatatablesBundle\Datatable\Extension\Responsive;
@@ -23,7 +25,7 @@ use function is_array;
 /**
  * Class Extensions
  */
-class Extensions
+final class Extensions
 {
     use OptionsTrait;
 
@@ -35,7 +37,7 @@ class Extensions
      * The Buttons extension.
      * Default: null.
      *
-     * @var array|bool|Buttons|null
+     * @var array<string, mixed>|bool|Buttons|null
      */
     protected $buttons;
 
@@ -44,7 +46,7 @@ class Extensions
      * Automatically optimise the layout for different screen sizes.
      * Default: null.
      *
-     * @var array|bool|Responsive|null
+     * @var array<string, mixed>|bool|Responsive|null
      */
     protected $responsive;
 
@@ -53,7 +55,7 @@ class Extensions
      * Select adds item selection capabilities to a DataTable.
      * Default: null.
      *
-     * @var array|bool|Select|null
+     * @var array<string, mixed>|bool|Select|null
      */
     protected $select;
 
@@ -62,12 +64,13 @@ class Extensions
      * Automatically group rows.
      * Default: null.
      *
-     * @var array|bool|RowGroup|null
+     * @var array<string, mixed>|bool|RowGroup|null
      */
     protected $rowGroup;
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -81,7 +84,7 @@ class Extensions
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'buttons'    => null,
@@ -103,7 +106,7 @@ class Extensions
     //-------------------------------------------------
 
     /**
-     * @return array|bool|Buttons|null
+     * @return array<string, mixed>|bool|Buttons|null
      */
     public function getButtons()
     {
@@ -111,12 +114,13 @@ class Extensions
     }
 
     /**
-     * @param array|bool|null $buttons
+     * @param array<string, mixed>|bool|null $buttons
      *
      * @return $this
-     * @throws Exception
+     *
+     * @throws TypesException
      */
-    public function setButtons($buttons)
+    public function setButtons($buttons): self
     {
         if (is_array($buttons)) {
             $newButton     = new Buttons();
@@ -129,7 +133,7 @@ class Extensions
     }
 
     /**
-     * @return array|bool|Responsive|null
+     * @return array<string, mixed>|bool|Responsive|null
      */
     public function getResponsive()
     {
@@ -137,12 +141,13 @@ class Extensions
     }
 
     /**
-     * @param array|bool|null $responsive
+     * @param array<string, mixed>|bool|null $responsive
      *
      * @return $this
-     * @throws Exception
+     *
+     * @throws TypesException
      */
-    public function setResponsive($responsive)
+    public function setResponsive($responsive): self
     {
         if (is_array($responsive)) {
             $newResponsive    = new Responsive();
@@ -155,7 +160,7 @@ class Extensions
     }
 
     /**
-     * @return array|bool|Select|null
+     * @return array<string, mixed>|bool|Select|null
      */
     public function getSelect()
     {
@@ -163,12 +168,13 @@ class Extensions
     }
 
     /**
-     * @param array|bool|null $select
+     * @param array<string, mixed>|bool|null $select
      *
      * @return $this
-     * @throws Exception
+     *
+     * @throws Exception|TypesException
      */
-    public function setSelect($select)
+    public function setSelect($select): self
     {
         if (is_array($select)) {
             $newSelect    = new Select();
@@ -181,7 +187,7 @@ class Extensions
     }
 
     /**
-     * @return array|bool|RowGroup|null
+     * @return array<string, mixed>|bool|RowGroup|null
      */
     public function getRowGroup()
     {
@@ -189,13 +195,14 @@ class Extensions
     }
 
     /**
-     * @param array|bool|null $rowGroup
+     * @param array<string, mixed>|bool|null $rowGroup
      *
      * @return $this
-     * @throws Exception
+     *
+     * @throws Exception|TypesException
      *
      */
-    public function setRowGroup($rowGroup)
+    public function setRowGroup($rowGroup): self
     {
         if (is_array($rowGroup)) {
             $newRowGroup    = new RowGroup();

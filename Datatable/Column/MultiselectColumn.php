@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,7 +12,10 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Sg\DatatablesBundle\Datatable\Action\MultiselectAction;
 use Sg\DatatablesBundle\Datatable\RenderIfTrait;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -36,7 +40,7 @@ class MultiselectColumn extends ActionColumn
      * HTML <input> Tag attributes (except 'type' and 'value').
      * Default: null.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $attributes;
 
@@ -71,6 +75,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isUnique()
     {
         return true;
@@ -79,6 +84,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getOptionsTemplate()
     {
         return '@SgDatatables/column/multiselect.html.twig';
@@ -87,6 +93,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function addDataToOutputArray(array &$row)
     {
         $row['sg_datatables_cbox'] = $this->callRenderIfClosure($row);
@@ -97,6 +104,7 @@ class MultiselectColumn extends ActionColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
         $value = $row[$this->value];
@@ -124,6 +132,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/multiselect.html.twig';
@@ -131,7 +140,10 @@ class MultiselectColumn extends ActionColumn
 
     /**
      * {@inheritdoc}
+     *
+     * @return list<int>
      */
+    #[Override]
     public function allowedPositions()
     {
         return [0, self::LAST_POSITION];
@@ -140,6 +152,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnType()
     {
         return parent::MULTISELECT_COLUMN;
@@ -153,7 +166,10 @@ class MultiselectColumn extends ActionColumn
      * Configure options.
      *
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -173,7 +189,7 @@ class MultiselectColumn extends ActionColumn
         $resolver->setAllowedTypes('value', 'string');
         $resolver->setAllowedTypes('value_prefix', 'bool');
         $resolver->setAllowedTypes('render_actions_to_id', ['null', 'string']);
-        $resolver->setAllowedTypes('render_if', ['null', 'Closure']);
+        $resolver->setAllowedTypes('render_if', ['null', Closure::class]);
 
         return $this;
     }
@@ -183,10 +199,14 @@ class MultiselectColumn extends ActionColumn
     //-------------------------------------------------
 
     /**
+     * @param array<int, array<string, mixed>> $actions
+     *
      * @return $this
      * @throws Exception
+     * @throws TypesException
      *
      */
+    #[Override]
     public function setActions(array $actions)
     {
         if (count($actions) > 0) {
@@ -203,11 +223,13 @@ class MultiselectColumn extends ActionColumn
     /**
      * Add action.
      *
-     * @param array $action
+     * @param array<string, mixed> $action
      *
      * @return $this
-     * @throws Exception
+     *
+     * @throws Exception|TypesException
      */
+    #[Override]
     public function addAction(array $action)
     {
         $newAction       = new MultiselectAction($this->datatableName);
@@ -217,21 +239,21 @@ class MultiselectColumn extends ActionColumn
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getAttributes()
+    public function getAttributes(): ?array
     {
         return $this->attributes;
     }
 
     /**
-     * @param array|null $attributes
+     * @param array<string, mixed>|null $attributes
      *
      * @return $this
      * @throws Exception
      *
      */
-    public function setAttributes($attributes)
+    public function setAttributes($attributes): self
     {
         $value = 'sg-datatables-' . $this->datatableName . '-multiselect-checkbox';
 
@@ -255,8 +277,10 @@ class MultiselectColumn extends ActionColumn
                 $attributes['class'] = $value;
             }
         } else {
-            $attributes['name']  = $value . '[]';
-            $attributes['class'] = $value;
+            $attributes = [
+                'name'  => $value . '[]',
+                'class' => $value,
+            ];
         }
 
         $this->attributes = $attributes;
@@ -267,7 +291,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * @return string
      */
-    public function getValue()
+    public function getValue(): string
     {
         return $this->value;
     }
@@ -277,7 +301,7 @@ class MultiselectColumn extends ActionColumn
      *
      * @return $this
      */
-    public function setValue($value)
+    public function setValue($value): self
     {
         $this->value = $value;
 
@@ -289,7 +313,7 @@ class MultiselectColumn extends ActionColumn
      *
      * @return bool
      */
-    public function isValuePrefix()
+    public function isValuePrefix(): bool
     {
         return $this->valuePrefix;
     }
@@ -301,7 +325,7 @@ class MultiselectColumn extends ActionColumn
      *
      * @return $this
      */
-    public function setValuePrefix($valuePrefix)
+    public function setValuePrefix($valuePrefix): self
     {
         $this->valuePrefix = $valuePrefix;
 
@@ -311,7 +335,7 @@ class MultiselectColumn extends ActionColumn
     /**
      * @return string|null
      */
-    public function getRenderActionsToId()
+    public function getRenderActionsToId(): ?string
     {
         return $this->renderActionsToId;
     }
@@ -321,7 +345,7 @@ class MultiselectColumn extends ActionColumn
      *
      * @return $this
      */
-    public function setRenderActionsToId($renderActionsToId)
+    public function setRenderActionsToId($renderActionsToId): self
     {
         $this->renderActionsToId = $renderActionsToId;
 

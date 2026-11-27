@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -36,7 +37,7 @@ trait AddIfTrait
      *
      * @return bool
      */
-    public function callAddIfClosure()
+    public function callAddIfClosure(): bool
     {
         if ($this->addIf instanceof Closure) {
             return call_user_func($this->addIf);
@@ -52,7 +53,7 @@ trait AddIfTrait
     /**
      * @return Closure|null
      */
-    public function getAddIf()
+    public function getAddIf(): ?callable
     {
         return $this->addIf;
     }
@@ -60,9 +61,9 @@ trait AddIfTrait
     /**
      * @param Closure|null $addIf
      *
-     * @return $this
+     * @return self
      */
-    public function setAddIf($addIf)
+    public function setAddIf($addIf): self
     {
         $this->addIf = $addIf;
 

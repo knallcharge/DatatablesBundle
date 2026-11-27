@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use JsonException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -36,7 +38,7 @@ class Options
      * DataTables default: null
      * Default: null.
      *
-     * @var array|int|null
+     * @var array<int, int>|int|null
      */
     protected $deferLoading;
 
@@ -63,7 +65,7 @@ class Options
      * DataTables default: [10, 25, 50, 100]
      * Default: null.
      *
-     * @var array|null
+     * @var array<int, mixed>|null
      */
     protected $lengthMenu;
 
@@ -72,7 +74,7 @@ class Options
      * DataTables default: [[0, 'asc']]
      * Default: null.
      *
-     * @var array|null
+     * @var array<int, mixed>|null
      */
     protected $order;
 
@@ -98,7 +100,7 @@ class Options
      * Ordering to always be applied to the table.
      * Default: null.
      *
-     * @var array|null
+     * @var array<int|string, mixed>|null
      */
     protected $orderFixed;
 
@@ -193,7 +195,7 @@ class Options
      * Set the zebra stripe class names for the rows in the table.
      * Default: null.
      *
-     * @var array|null
+     * @var array<int, string>|null
      */
     protected $stripeClasses;
 
@@ -243,6 +245,7 @@ class Options
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -256,7 +259,7 @@ class Options
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'defer_loading'                 => null,
@@ -319,7 +322,7 @@ class Options
     //-------------------------------------------------
 
     /**
-     * @return array|int|null
+     * @return int|string|null
      * @throws JsonException
      */
     public function getDeferLoading()
@@ -332,11 +335,11 @@ class Options
     }
 
     /**
-     * @param array|int|null $deferLoading
+     * @param array<int, int>|int|null $deferLoading
      *
      * @return $this
      */
-    public function setDeferLoading($deferLoading)
+    public function setDeferLoading($deferLoading): self
     {
         $this->deferLoading = $deferLoading;
 
@@ -346,7 +349,7 @@ class Options
     /**
      * @return int|null
      */
-    public function getDisplayStart()
+    public function getDisplayStart(): ?int
     {
         return $this->displayStart;
     }
@@ -356,7 +359,7 @@ class Options
      *
      * @return $this
      */
-    public function setDisplayStart($displayStart)
+    public function setDisplayStart($displayStart): self
     {
         $this->displayStart = $displayStart;
 
@@ -366,7 +369,7 @@ class Options
     /**
      * @return string|null
      */
-    public function getDom()
+    public function getDom(): ?string
     {
         return $this->dom;
     }
@@ -376,7 +379,7 @@ class Options
      *
      * @return $this
      */
-    public function setDom($dom)
+    public function setDom($dom): self
     {
         $this->dom = $dom;
 
@@ -384,7 +387,7 @@ class Options
     }
 
     /**
-     * @return array|null
+     * @return string|null
      * @throws JsonException
      */
     public function getLengthMenu()
@@ -397,11 +400,11 @@ class Options
     }
 
     /**
-     * @param array|null $lengthMenu
+     * @param array<int, mixed>|null $lengthMenu
      *
      * @return $this
      */
-    public function setLengthMenu($lengthMenu)
+    public function setLengthMenu($lengthMenu): self
     {
         $this->lengthMenu = $lengthMenu;
 
@@ -409,7 +412,7 @@ class Options
     }
 
     /**
-     * @return array|null
+     * @return string|null
      * @throws JsonException
      */
     public function getOrder()
@@ -422,11 +425,11 @@ class Options
     }
 
     /**
-     * @param array|null $order
+     * @param array<int, mixed>|null $order
      *
      * @return $this
      */
-    public function setOrder($order)
+    public function setOrder($order): self
     {
         $this->order = $order;
 
@@ -436,7 +439,7 @@ class Options
     /**
      * @return bool|null
      */
-    public function isOrderCellsTop()
+    public function isOrderCellsTop(): ?bool
     {
         return $this->orderCellsTop;
     }
@@ -446,7 +449,7 @@ class Options
      *
      * @return $this
      */
-    public function setOrderCellsTop($orderCellsTop)
+    public function setOrderCellsTop($orderCellsTop): self
     {
         $this->orderCellsTop = $orderCellsTop;
 
@@ -456,7 +459,7 @@ class Options
     /**
      * @return bool|null
      */
-    public function isOrderClasses()
+    public function isOrderClasses(): ?bool
     {
         return $this->orderClasses;
     }
@@ -466,7 +469,7 @@ class Options
      *
      * @return $this
      */
-    public function setOrderClasses($orderClasses)
+    public function setOrderClasses($orderClasses): self
     {
         $this->orderClasses = $orderClasses;
 
@@ -474,7 +477,7 @@ class Options
     }
 
     /**
-     * @return array|null
+     * @return string|null
      * @throws JsonException
      */
     public function getOrderFixed()
@@ -487,11 +490,11 @@ class Options
     }
 
     /**
-     * @param array|null $orderFixed
+     * @param array<int|string, mixed>|null $orderFixed
      *
      * @return $this
      */
-    public function setOrderFixed($orderFixed)
+    public function setOrderFixed($orderFixed): self
     {
         $this->orderFixed = $orderFixed;
 
@@ -501,7 +504,7 @@ class Options
     /**
      * @return bool|null
      */
-    public function isOrderMulti()
+    public function isOrderMulti(): ?bool
     {
         return $this->orderMulti;
     }
@@ -511,7 +514,7 @@ class Options
      *
      * @return $this
      */
-    public function setOrderMulti($orderMulti)
+    public function setOrderMulti($orderMulti): self
     {
         $this->orderMulti = $orderMulti;
 
@@ -521,7 +524,7 @@ class Options
     /**
      * @return int|null
      */
-    public function getPageLength()
+    public function getPageLength(): ?int
     {
         return $this->pageLength;
     }
@@ -531,7 +534,7 @@ class Options
      *
      * @return $this
      */
-    public function setPageLength($pageLength)
+    public function setPageLength($pageLength): self
     {
         $this->pageLength = $pageLength;
 
@@ -541,7 +544,7 @@ class Options
     /**
      * @return string|null
      */
-    public function getPagingType()
+    public function getPagingType(): ?string
     {
         return $this->pagingType;
     }
@@ -551,7 +554,7 @@ class Options
      *
      * @return $this
      */
-    public function setPagingType($pagingType)
+    public function setPagingType($pagingType): self
     {
         $this->pagingType = $pagingType;
 
@@ -561,7 +564,7 @@ class Options
     /**
      * @return string|null
      */
-    public function getRenderer()
+    public function getRenderer(): ?string
     {
         return $this->renderer;
     }
@@ -571,7 +574,7 @@ class Options
      *
      * @return $this
      */
-    public function setRenderer($renderer)
+    public function setRenderer($renderer): self
     {
         $this->renderer = $renderer;
 
@@ -581,7 +584,7 @@ class Options
     /**
      * @return bool|null
      */
-    public function isRetrieve()
+    public function isRetrieve(): ?bool
     {
         return $this->retrieve;
     }
@@ -591,7 +594,7 @@ class Options
      *
      * @return $this
      */
-    public function setRetrieve($retrieve)
+    public function setRetrieve($retrieve): self
     {
         $this->retrieve = $retrieve;
 
@@ -601,7 +604,7 @@ class Options
     /**
      * @return string|null
      */
-    public function getRowId()
+    public function getRowId(): ?string
     {
         return $this->rowId;
     }
@@ -611,7 +614,7 @@ class Options
      *
      * @return $this
      */
-    public function setRowId($rowId)
+    public function setRowId($rowId): self
     {
         $this->rowId = $rowId;
 
@@ -621,7 +624,7 @@ class Options
     /**
      * @return bool|null
      */
-    public function isScrollCollapse()
+    public function isScrollCollapse(): ?bool
     {
         return $this->scrollCollapse;
     }
@@ -631,7 +634,7 @@ class Options
      *
      * @return $this
      */
-    public function setScrollCollapse($scrollCollapse)
+    public function setScrollCollapse($scrollCollapse): self
     {
         $this->scrollCollapse = $scrollCollapse;
 
@@ -641,7 +644,7 @@ class Options
     /**
      * @return int|null
      */
-    public function getSearchDelay()
+    public function getSearchDelay(): ?int
     {
         return $this->searchDelay;
     }
@@ -651,7 +654,7 @@ class Options
      *
      * @return $this
      */
-    public function setSearchDelay($searchDelay)
+    public function setSearchDelay($searchDelay): self
     {
         $this->searchDelay = $searchDelay;
 
@@ -661,7 +664,7 @@ class Options
     /**
      * @return int|null
      */
-    public function getStateDuration()
+    public function getStateDuration(): ?int
     {
         return $this->stateDuration;
     }
@@ -671,7 +674,7 @@ class Options
      *
      * @return $this
      */
-    public function setStateDuration($stateDuration)
+    public function setStateDuration($stateDuration): self
     {
         $this->stateDuration = $stateDuration;
 
@@ -679,7 +682,7 @@ class Options
     }
 
     /**
-     * @return array|null
+     * @return string|null
      * @throws JsonException
      */
     public function getStripeClasses()
@@ -692,11 +695,11 @@ class Options
     }
 
     /**
-     * @param array|null $stripeClasses
+     * @param array<int, string>|null $stripeClasses
      *
      * @return $this
      */
-    public function setStripeClasses($stripeClasses)
+    public function setStripeClasses($stripeClasses): self
     {
         $this->stripeClasses = $stripeClasses;
 
@@ -706,7 +709,7 @@ class Options
     /**
      * @return string
      */
-    public function getClasses()
+    public function getClasses(): string
     {
         return $this->classes;
     }
@@ -716,7 +719,7 @@ class Options
      *
      * @return $this
      */
-    public function setClasses($classes)
+    public function setClasses($classes): self
     {
         $this->classes = $classes;
 
@@ -726,7 +729,7 @@ class Options
     /**
      * @return bool
      */
-    public function isIndividualFiltering()
+    public function isIndividualFiltering(): bool
     {
         return $this->individualFiltering;
     }
@@ -736,7 +739,7 @@ class Options
      *
      * @return $this
      */
-    public function setIndividualFiltering($individualFiltering)
+    public function setIndividualFiltering($individualFiltering): self
     {
         $this->individualFiltering = $individualFiltering;
 
@@ -746,7 +749,7 @@ class Options
     /**
      * @return string
      */
-    public function getIndividualFilteringPosition()
+    public function getIndividualFilteringPosition(): string
     {
         return $this->individualFilteringPosition;
     }
@@ -756,7 +759,7 @@ class Options
      *
      * @return $this
      */
-    public function setIndividualFilteringPosition($individualFilteringPosition)
+    public function setIndividualFilteringPosition($individualFilteringPosition): self
     {
         $this->individualFilteringPosition = $individualFilteringPosition;
 
@@ -766,7 +769,7 @@ class Options
     /**
      * @return bool
      */
-    public function isSearchInNonVisibleColumns()
+    public function isSearchInNonVisibleColumns(): bool
     {
         return $this->searchInNonVisibleColumns;
     }
@@ -776,7 +779,7 @@ class Options
      *
      * @return $this
      */
-    public function setSearchInNonVisibleColumns($searchInNonVisibleColumns)
+    public function setSearchInNonVisibleColumns($searchInNonVisibleColumns): self
     {
         $this->searchInNonVisibleColumns = $searchInNonVisibleColumns;
 
@@ -786,7 +789,7 @@ class Options
     /**
      * @return string
      */
-    public function getGlobalSearchType()
+    public function getGlobalSearchType(): string
     {
         return $this->globalSearchType;
     }
@@ -796,7 +799,7 @@ class Options
      *
      * @return $this
      */
-    public function setGlobalSearchType($globalSearchType)
+    public function setGlobalSearchType($globalSearchType): self
     {
         $this->globalSearchType = $globalSearchType;
 

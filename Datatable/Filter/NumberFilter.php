@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Filter;
 
+use Override;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -54,7 +56,7 @@ class NumberFilter extends TextFilter
      * Pre-defined values.
      * Default: null.
      *
-     * @var array|null
+     * @var array<int, mixed>|null
      */
     protected $datalist;
 
@@ -73,6 +75,7 @@ class NumberFilter extends TextFilter
     /**
      * @return $this
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -108,7 +111,7 @@ class NumberFilter extends TextFilter
     /**
      * @return string
      */
-    public function getMin()
+    public function getMin(): string
     {
         return $this->min;
     }
@@ -118,7 +121,7 @@ class NumberFilter extends TextFilter
      *
      * @return $this
      */
-    public function setMin($min)
+    public function setMin($min): self
     {
         $this->min = $min;
 
@@ -128,7 +131,7 @@ class NumberFilter extends TextFilter
     /**
      * @return string
      */
-    public function getMax()
+    public function getMax(): string
     {
         return $this->max;
     }
@@ -138,7 +141,7 @@ class NumberFilter extends TextFilter
      *
      * @return $this
      */
-    public function setMax($max)
+    public function setMax($max): self
     {
         $this->max = $max;
 
@@ -148,7 +151,7 @@ class NumberFilter extends TextFilter
     /**
      * @return string
      */
-    public function getStep()
+    public function getStep(): string
     {
         return $this->step;
     }
@@ -158,7 +161,7 @@ class NumberFilter extends TextFilter
      *
      * @return $this
      */
-    public function setStep($step)
+    public function setStep($step): self
     {
         $this->step = $step;
 
@@ -168,7 +171,7 @@ class NumberFilter extends TextFilter
     /**
      * @return bool
      */
-    public function isShowLabel()
+    public function isShowLabel(): bool
     {
         return $this->showLabel;
     }
@@ -178,7 +181,7 @@ class NumberFilter extends TextFilter
      *
      * @return $this
      */
-    public function setShowLabel($showLabel)
+    public function setShowLabel($showLabel): self
     {
         $this->showLabel = $showLabel;
 
@@ -186,19 +189,19 @@ class NumberFilter extends TextFilter
     }
 
     /**
-     * @return array|null
+     * @return array<int, mixed>|null
      */
-    public function getDatalist()
+    public function getDatalist(): ?array
     {
         return $this->datalist;
     }
 
     /**
-     * @param array|null $datalist
+     * @param array<int, mixed>|null $datalist
      *
      * @return $this
      */
-    public function setDatalist($datalist)
+    public function setDatalist($datalist): self
     {
         $this->datalist = $datalist;
 
@@ -208,6 +211,7 @@ class NumberFilter extends TextFilter
     /**
      * @return string
      */
+    #[Override]
     public function getType()
     {
         return $this->type;
@@ -218,7 +222,7 @@ class NumberFilter extends TextFilter
      *
      * @return $this
      */
-    public function setType($type)
+    public function setType($type): self
     {
         $this->type = $type;
 

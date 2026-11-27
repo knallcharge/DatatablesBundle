@@ -1,5 +1,5 @@
 <?php /** @noinspection DuplicatedCode */
-/** @noinspection DuplicatedCode */
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,14 +12,18 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use NumberFormatter;
+use Override;
 use Sg\DatatablesBundle\Datatable\Helper;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function count;
+use function is_array;
 use function is_float;
 
 /**
@@ -60,12 +64,13 @@ class NumberColumn extends Column
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $path = Helper::getDataPropertyPath($this->data);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
-            if ($this->isEditableContentRequired($row) === true) {
+            if ($this->editable !== null && $this->isEditableContentRequired($row) === true) {
                 $content = $this->renderTemplate($this->accessor->getValue($row, $path), $row[$this->editable->getPk()]);
             } else {
                 $content = $this->renderTemplate($this->accessor->getValue($row, $path));
@@ -82,29 +87,31 @@ class NumberColumn extends Column
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
-        $value = null;
-        $path  = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
 
-        $entries = $this->accessor->getValue($row, $path);
+        if ($this->accessor->isReadable($row, $path)) {
+            $entries = $this->accessor->getValue($row, $path);
 
-        if ($this->accessor->isReadable($row, $path) && count($entries) > 0) {
-            foreach ($entries as $key => $entry) {
-                $currentPath       = $path . '[' . $key . ']' . $value;
-                $currentObjectPath = Helper::getPropertyPathObjectNotation($path, $key, $value);
+            if (is_array($entries) && count($entries) > 0) {
+                foreach (array_keys($entries) as $key) {
+                    $currentPath       = $path . '[' . $key . ']' . ($value ?? '');
+                    $currentObjectPath = Helper::getPropertyPathObjectNotation($path, $key, $value);
 
-                if ($this->isEditableContentRequired($row) === true) {
-                    $content = $this->renderTemplate(
-                        $this->accessor->getValue($row, $currentPath),
-                        $row[$this->editable->getPk()],
-                        $currentObjectPath,
-                    );
-                } else {
-                    $content = $this->renderTemplate($this->accessor->getValue($row, $currentPath));
+                    if ($this->editable !== null && $this->isEditableContentRequired($row) === true) {
+                        $content = $this->renderTemplate(
+                            $this->accessor->getValue($row, $currentPath),
+                            $row[$this->editable->getPk()],
+                            $currentObjectPath,
+                        );
+                    } else {
+                        $content = $this->renderTemplate($this->accessor->getValue($row, $currentPath));
+                    }
+
+                    $this->accessor->setValue($row, $currentPath, $content);
                 }
-
-                $this->accessor->setValue($row, $currentPath, $content);
             }
         }
 
@@ -117,7 +124,10 @@ class NumberColumn extends Column
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -135,7 +145,7 @@ class NumberColumn extends Column
         $resolver->setAllowedTypes('use_format_currency', ['bool']);
         $resolver->setAllowedTypes('currency', ['null', 'string']);
 
-        $resolver->setAllowedValues('formatter', function ($formatter) {
+        $resolver->setAllowedValues('formatter', static function (object $formatter) {
             if (!$formatter instanceof NumberFormatter) {
                 return false;
             }
@@ -153,7 +163,7 @@ class NumberColumn extends Column
     /**
      * @return NumberFormatter
      */
-    public function getFormatter()
+    public function getFormatter(): NumberFormatter
     {
         return $this->formatter;
     }
@@ -161,7 +171,7 @@ class NumberColumn extends Column
     /**
      * @return $this
      */
-    public function setFormatter(NumberFormatter $formatter)
+    public function setFormatter(NumberFormatter $formatter): self
     {
         $this->formatter = $formatter;
 
@@ -171,7 +181,7 @@ class NumberColumn extends Column
     /**
      * @return bool
      */
-    public function isUseFormatCurrency()
+    public function isUseFormatCurrency(): bool
     {
         return $this->useFormatCurrency;
     }
@@ -181,7 +191,7 @@ class NumberColumn extends Column
      *
      * @return $this
      */
-    public function setUseFormatCurrency($useFormatCurrency)
+    public function setUseFormatCurrency($useFormatCurrency): self
     {
         $this->useFormatCurrency = $useFormatCurrency;
 
@@ -191,7 +201,7 @@ class NumberColumn extends Column
     /**
      * @return string|null
      */
-    public function getCurrency()
+    public function getCurrency(): ?string
     {
         return $this->currency;
     }
@@ -201,7 +211,7 @@ class NumberColumn extends Column
      *
      * @return $this
      */
-    public function setCurrency($currency)
+    public function setCurrency($currency): self
     {
         $this->currency = $currency;
 
@@ -216,15 +226,15 @@ class NumberColumn extends Column
      * Render template.
      *
      * @param string|float|null $data
-     * @param null              $pk
-     * @param null              $path
+     * @param string|int|null   $primaryKey
+     * @param string|null       $path
      *
      * @return string
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    private function renderTemplate($data, $pk = null, $path = null)
+    private function renderTemplate($data, $primaryKey = null, $path = null): string
     {
         if ($this->useFormatCurrency === true) {
             if (is_float($data) === false) {
@@ -246,7 +256,7 @@ class NumberColumn extends Column
             [
                 'data'                           => $data,
                 'column_class_editable_selector' => $this->getColumnClassEditableSelector(),
-                'pk'                             => $pk,
+                'pk'                             => $primaryKey,
                 'path'                           => $path,
             ],
         );

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -23,6 +24,8 @@ interface EditableInterface
 
     /**
      * Checks whether the object may be editable.
+     *
+     * @param array<array-key, mixed> $row
      *
      * @return bool
      */

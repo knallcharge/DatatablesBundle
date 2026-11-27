@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Editable;
 
+use Override;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -43,6 +45,7 @@ class TextEditable extends AbstractEditable
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getType()
     {
         return 'text';
@@ -55,6 +58,7 @@ class TextEditable extends AbstractEditable
     /**
      * @return $this
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -77,7 +81,7 @@ class TextEditable extends AbstractEditable
     /**
      * @return bool
      */
-    public function isClear()
+    public function isClear(): bool
     {
         return $this->clear;
     }
@@ -87,7 +91,7 @@ class TextEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setClear($clear)
+    public function setClear($clear): self
     {
         $this->clear = $clear;
 
@@ -97,7 +101,7 @@ class TextEditable extends AbstractEditable
     /**
      * @return string|null
      */
-    public function getPlaceholder()
+    public function getPlaceholder(): ?string
     {
         return $this->placeholder;
     }
@@ -107,7 +111,7 @@ class TextEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setPlaceholder($placeholder)
+    public function setPlaceholder($placeholder): self
     {
         $this->placeholder = $placeholder;
 

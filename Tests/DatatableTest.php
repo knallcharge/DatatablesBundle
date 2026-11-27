@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,12 +12,15 @@
 
 namespace Sg\DatatablesBundle\Tests;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Exception;
 use LogicException;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\InvalidArgumentException;
 use ReflectionClass;
 use ReflectionException;
 use Sg\DatatablesBundle\Datatable\AbstractDatatable;
@@ -31,36 +35,37 @@ use Twig\Environment;
  * Class DatatableTest
  *
  * @internal
- * @coversNothing
  */
+#[CoversNothing]
 final class DatatableTest extends TestCase
 {
     /**
      * @throws Exception
+     *
+     * @throws InvalidArgumentException|TypesException
      */
-    public function testCreate()
+    public function testCreate(): void
     {
         $tableClass = PostDatatable::class;
 
-        $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
-        $securityToken        = $this->createMock(TokenStorageInterface::class);
-        $translator           = $this->createMock(TranslatorInterface::class);
-        $router               = $this->createMock(RouterInterface::class);
-        $twig                 = $this->createMock(Environment::class);
+        $authorizationChecker = self::createStub(AuthorizationCheckerInterface::class);
+        $securityToken        = self::createStub(TokenStorageInterface::class);
+        $translator           = self::createStub(TranslatorInterface::class);
+        $router               = self::createStub(RouterInterface::class);
+        $twig                 = self::createStub(Environment::class);
 
-        $em = $this->getMockBuilder(EntityManager::class)
+        $entityManager = $this->getMockBuilder(EntityManager::class)
                    ->disableOriginalConstructor()
-                   ->setMethods(
+                   ->onlyMethods(
                        ['getClassMetadata'],
                    )
                    ->getMock();
 
-        // @noinspection PhpUndefinedMethodInspection
-        $em->expects(self::any())
+        $entityManager->expects($this->once())
            ->method('getClassMetadata')
            ->willReturn($this->getClassMetadataMock());
 
-        $table = new $tableClass($authorizationChecker, $securityToken, $translator, $router, $em, $twig);
+        $table = new $tableClass($authorizationChecker, $securityToken, $translator, $router, $entityManager, $twig);
 
         self::assertSame('post_datatable', $table->getName());
 
@@ -70,54 +75,54 @@ final class DatatableTest extends TestCase
     /**
      * @throws ReflectionException
      */
-    public function testInvalidName()
+    public function testInvalidName(): void
     {
-        $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
-        $securityToken        = $this->createMock(TokenStorageInterface::class);
-        $translator           = $this->createMock(TranslatorInterface::class);
-        $router               = $this->createMock(RouterInterface::class);
-        $twig                 = $this->createMock(Environment::class);
+        $authorizationChecker = self::createStub(AuthorizationCheckerInterface::class);
+        $securityToken        = self::createStub(TokenStorageInterface::class);
+        $translator           = self::createStub(TranslatorInterface::class);
+        $router               = self::createStub(RouterInterface::class);
+        $twig                 = self::createStub(Environment::class);
 
-        $em = $this->getMockBuilder(EntityManager::class)
+        $entityManager = $this->getMockBuilder(EntityManager::class)
                    ->disableOriginalConstructor()
-                   ->setMethods(
+                   ->onlyMethods(
                        ['getClassMetadata'],
                    )
                    ->getMock();
 
-        // @noinspection PhpUndefinedMethodInspection
-        $em->expects(self::any())
-           ->method('getClassMetadata')
-           ->willReturn($this->getClassMetadataMock());
+        // The constructor is expected to throw in validateName() before ever reaching
+        // $entityManager->getClassMetadata(), since the name 'invalid.name' fails NAME_REGEX.
+        $entityManager->expects($this->never())
+           ->method('getClassMetadata');
 
         $mock = $this->getMockBuilder(AbstractDatatable::class)
                      ->disableOriginalConstructor()
-                     ->setMethods(['getName'])
-                     ->getMockForAbstractClass();
-        $mock->expects(self::any())
+                     ->onlyMethods(['getName', 'buildDatatable', 'getEntity'])
+                     ->getMock();
+        $mock->expects($this->once())
              ->method('getName')
              ->willReturn('invalid.name');
 
         $refledtionClass = new ReflectionClass(AbstractDatatable::class);
         $constructor     = $refledtionClass->getConstructor();
+        self::assertNotNull($constructor);
         $this->expectException(LogicException::class);
-        $constructor->invoke($mock, $authorizationChecker, $securityToken, $translator, $router, $em, $twig);
+        $constructor->invoke($mock, $authorizationChecker, $securityToken, $translator, $router, $entityManager, $twig);
     }
 
     /**
-     * @return (ClassMetadata&MockObject)|MockObject
+     * @return MockObject
      */
-    public function getClassMetadataMock()
+    public function getClassMetadataMock(): MockObject
     {
         $mock = $this->getMockBuilder(ClassMetadata::class)
                      ->disableOriginalConstructor()
-                     ->setMethods(['getEntityShortName'])
+                     ->onlyMethods(['getName'])
                      ->getMock();
 
-        // @noinspection PhpUndefinedMethodInspection
-        $mock->expects(self::any())
-             ->method('getEntityShortName')
-             ->willReturn('{entityShortName}');
+        $mock->expects($this->once())
+             ->method('getName')
+             ->willReturn('AppBundle\Entity\Post');
 
         return $mock;
     }

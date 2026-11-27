@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +13,7 @@
 namespace Sg\DatatablesBundle\Datatable\Action;
 
 use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Sg\DatatablesBundle\Datatable\HtmlContainerTrait;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
@@ -49,7 +51,7 @@ class Action
      * The route parameters.
      * Default: null.
      *
-     * @var array|Closure|null
+     * @var array<string, string>|Closure|null
      */
     protected $routeParameters;
 
@@ -89,7 +91,7 @@ class Action
      * HTML attributes (except 'href' and 'value').
      * Default: null.
      *
-     * @var array|Closure|null
+     * @var array<string, mixed>|Closure|null
      */
     protected $attributes;
 
@@ -127,7 +129,7 @@ class Action
     /**
      * @param string $datatableName
      *
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct($datatableName)
     {
@@ -163,16 +165,16 @@ class Action
                                ]);
 
         $resolver->setAllowedTypes('route', ['null', 'string']);
-        $resolver->setAllowedTypes('route_parameters', ['null', 'array', 'Closure']);
+        $resolver->setAllowedTypes('route_parameters', ['null', 'array', Closure::class]);
         $resolver->setAllowedTypes('icon', ['null', 'string']);
         $resolver->setAllowedTypes('label', ['null', 'string']);
         $resolver->setAllowedTypes('confirm', 'bool');
         $resolver->setAllowedTypes('confirm_message', ['null', 'string']);
-        $resolver->setAllowedTypes('attributes', ['null', 'array', 'Closure']);
+        $resolver->setAllowedTypes('attributes', ['null', 'array', Closure::class]);
         $resolver->setAllowedTypes('button', 'bool');
         $resolver->setAllowedTypes('button_value', ['null', 'string']);
         $resolver->setAllowedTypes('button_value_prefix', 'bool');
-        $resolver->setAllowedTypes('render_if', ['null', 'Closure']);
+        $resolver->setAllowedTypes('render_if', ['null', Closure::class]);
         $resolver->setAllowedTypes('start_html', ['null', 'string']);
         $resolver->setAllowedTypes('end_html', ['null', 'string']);
 
@@ -186,7 +188,7 @@ class Action
     /**
      * @return string|null
      */
-    public function getRoute()
+    public function getRoute(): ?string
     {
         return $this->route;
     }
@@ -196,7 +198,7 @@ class Action
      *
      * @return $this
      */
-    public function setRoute($route)
+    public function setRoute($route): self
     {
         $this->route = $route;
 
@@ -204,7 +206,7 @@ class Action
     }
 
     /**
-     * @return array|Closure|null
+     * @return array<string, string>|Closure|null
      */
     public function getRouteParameters()
     {
@@ -212,11 +214,11 @@ class Action
     }
 
     /**
-     * @param array|Closure|null $routeParameters
+     * @param array<string, string>|Closure|null $routeParameters
      *
      * @return $this
      */
-    public function setRouteParameters($routeParameters)
+    public function setRouteParameters($routeParameters): self
     {
         $this->routeParameters = $routeParameters;
 
@@ -226,7 +228,7 @@ class Action
     /**
      * @return string|null
      */
-    public function getIcon()
+    public function getIcon(): ?string
     {
         return $this->icon;
     }
@@ -236,7 +238,7 @@ class Action
      *
      * @return $this
      */
-    public function setIcon($icon)
+    public function setIcon($icon): self
     {
         $this->icon = $icon;
 
@@ -246,7 +248,7 @@ class Action
     /**
      * @return string|null
      */
-    public function getLabel()
+    public function getLabel(): ?string
     {
         return $this->label;
     }
@@ -256,7 +258,7 @@ class Action
      *
      * @return $this
      */
-    public function setLabel($label)
+    public function setLabel($label): self
     {
         $this->label = $label;
 
@@ -266,7 +268,7 @@ class Action
     /**
      * @return bool
      */
-    public function isConfirm()
+    public function isConfirm(): bool
     {
         return $this->confirm;
     }
@@ -276,7 +278,7 @@ class Action
      *
      * @return $this
      */
-    public function setConfirm($confirm)
+    public function setConfirm($confirm): self
     {
         $this->confirm = $confirm;
 
@@ -286,7 +288,7 @@ class Action
     /**
      * @return string|null
      */
-    public function getConfirmMessage()
+    public function getConfirmMessage(): ?string
     {
         return $this->confirmMessage;
     }
@@ -296,7 +298,7 @@ class Action
      *
      * @return $this
      */
-    public function setConfirmMessage($confirmMessage)
+    public function setConfirmMessage($confirmMessage): self
     {
         $this->confirmMessage = $confirmMessage;
 
@@ -304,7 +306,7 @@ class Action
     }
 
     /**
-     * @return array|Closure|null
+     * @return array<string, mixed>|Closure|null
      */
     public function getAttributes()
     {
@@ -312,7 +314,7 @@ class Action
     }
 
     /**
-     * @param array|Closure|null $attributes
+     * @param array<string, mixed>|Closure|null $attributes
      *
      * @return $this
      * @throws Exception
@@ -338,7 +340,7 @@ class Action
     /**
      * @return bool
      */
-    public function isButton()
+    public function isButton(): bool
     {
         return $this->button;
     }
@@ -348,7 +350,7 @@ class Action
      *
      * @return $this
      */
-    public function setButton($button)
+    public function setButton($button): self
     {
         $this->button = $button;
 
@@ -358,7 +360,7 @@ class Action
     /**
      * @return string|null
      */
-    public function getButtonValue()
+    public function getButtonValue(): ?string
     {
         return $this->buttonValue;
     }
@@ -368,7 +370,7 @@ class Action
      *
      * @return $this
      */
-    public function setButtonValue($buttonValue)
+    public function setButtonValue($buttonValue): self
     {
         $this->buttonValue = $buttonValue;
 
@@ -378,7 +380,7 @@ class Action
     /**
      * @return bool
      */
-    public function isButtonValuePrefix()
+    public function isButtonValuePrefix(): bool
     {
         return $this->buttonValuePrefix;
     }
@@ -388,7 +390,7 @@ class Action
      *
      * @return $this
      */
-    public function setButtonValuePrefix($buttonValuePrefix)
+    public function setButtonValuePrefix($buttonValuePrefix): self
     {
         $this->buttonValuePrefix = $buttonValuePrefix;
 
@@ -398,7 +400,7 @@ class Action
     /**
      * @return string
      */
-    public function getDatatableName()
+    public function getDatatableName(): string
     {
         return $this->datatableName;
     }
@@ -408,7 +410,7 @@ class Action
      *
      * @return $this
      */
-    public function setDatatableName($datatableName)
+    public function setDatatableName($datatableName): self
     {
         $this->datatableName = $datatableName;
 

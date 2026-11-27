@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,8 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
+use Override;
 use Sg\DatatablesBundle\Datatable\Editable\EditableInterface;
 use Sg\DatatablesBundle\Datatable\Filter\TextFilter;
 use Sg\DatatablesBundle\Datatable\Helper;
@@ -19,7 +22,9 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function count;
+use function is_array;
 
 /**
  * Class Column
@@ -39,11 +44,12 @@ class Column extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $path = Helper::getDataPropertyPath($this->data);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
-        if ($this->accessor->isReadable($row, $path) && $this->isEditableContentRequired($row)) {
+        if ($this->editable !== null && $this->accessor->isReadable($row, $path) && $this->isEditableContentRequired($row)) {
             $content = $this->renderTemplate($this->accessor->getValue($row, $path), $row[$this->editable->getPk()]);
             $this->accessor->setValue($row, $path, $content);
         }
@@ -56,21 +62,21 @@ class Column extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
-        $value = null;
-        $path  = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
 
-        if ($this->accessor->isReadable($row, $path) && $this->isEditableContentRequired($row)) {
+        if ($this->editable !== null && $this->accessor->isReadable($row, $path) && $this->isEditableContentRequired($row)) {
             // e.g. comments[ ].createdBy.username
             //     => $path = [comments]
             //     => $value = [createdBy][username]
 
             $entries = $this->accessor->getValue($row, $path);
 
-            if (count($entries) > 0) {
-                foreach ($entries as $key => $entry) {
-                    $currentPath       = $path . '[' . $key . ']' . $value;
+            if (is_array($entries) && count($entries) > 0) {
+                foreach (array_keys($entries) as $key) {
+                    $currentPath       = $path . '[' . $key . ']' . ($value ?? '');
                     $currentObjectPath = Helper::getPropertyPathObjectNotation($path, $key, $value);
 
                     $content = $this->renderTemplate(
@@ -91,6 +97,7 @@ class Column extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/column.html.twig';
@@ -99,8 +106,11 @@ class Column extends AbstractColumn
     /**
      * {@inheritdoc}
      *
+     * @return string|null
+     *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderPostCreateDatatableJsContent()
     {
         if ($this->editable instanceof EditableInterface) {
@@ -125,7 +135,10 @@ class Column extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -148,23 +161,23 @@ class Column extends AbstractColumn
     /**
      * Render template.
      *
-     * @param string|null $data
-     * @param string      $pk
-     * @param null        $path
+     * @param string|null     $data
+     * @param string|int|null $primaryKey
+     * @param string|null     $path
      *
      * @return string
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    private function renderTemplate($data, $pk, $path = null)
+    private function renderTemplate($data, $primaryKey, $path = null): string
     {
         return $this->twig->render(
             $this->getCellContentTemplate(),
             [
                 'data'                           => $data,
                 'column_class_editable_selector' => $this->getColumnClassEditableSelector(),
-                'pk'                             => $pk,
+                'pk'                             => $primaryKey,
                 'path'                           => $path,
             ],
         );

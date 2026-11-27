@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -23,13 +24,17 @@ interface DatatableInterface
 
     /**
      * Builds the datatable.
+     *
+     * @param array<string, mixed> $options
+     *
+     * @return void
      */
     public function buildDatatable(array $options = []);
 
     /**
      * Returns a callable that modify the data row.
      *
-     * @return callable
+     * @return callable|null
      */
     public function getLineFormatter();
 
@@ -97,11 +102,11 @@ interface DatatableInterface
     /**
      * Help function to create an option array for filtering.
      *
-     * @param array  $entities
-     * @param string $keyFrom
-     * @param string $valueFrom
+     * @param array<object> $entities
+     * @param string        $keyFrom
+     * @param string        $valueFrom
      *
-     * @return array
+     * @return array<int|string, mixed>
      */
     public function getOptionsArrayFromEntities($entities, $keyFrom = 'id', $valueFrom = 'name');
 

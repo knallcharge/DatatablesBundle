@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,7 +13,9 @@
 namespace Sg\DatatablesBundle\Datatable\Column;
 
 use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Sg\DatatablesBundle\Datatable\Filter\TextFilter;
 use Sg\DatatablesBundle\Datatable\Helper;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -20,8 +23,11 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function call_user_func;
 use function count;
+use function is_array;
+use function is_callable;
 
 /**
  * Class AttributeColumn
@@ -33,9 +39,9 @@ class AttributeColumn extends AbstractColumn
 
     /**
      * The Attributes container.
-     * A required option.
+     * Default: null.
      *
-     * @var Closure
+     * @var array<string, mixed>|Closure|null
      */
     protected $attributes;
 
@@ -48,21 +54,24 @@ class AttributeColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $renderAttributes = call_user_func($this->attributes, $row);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
-        $path = Helper::getDataPropertyPath($this->data);
+        if ($this->accessor->isReadable($row, $path)) {
+            $renderAttributes = is_callable($this->attributes) ? call_user_func($this->attributes, $row) : (array)$this->attributes;
 
-        $content = $this->twig->render(
-            $this->getCellContentTemplate(),
-            [
-                'attributes' => $renderAttributes,
-                'data'       => $this->accessor->getValue($row, $path),
-            ],
-        );
+            $content = $this->twig->render(
+                $this->getCellContentTemplate(),
+                [
+                    'attributes' => $renderAttributes,
+                    'data'       => $this->accessor->getValue($row, $path),
+                ],
+            );
 
-        $this->accessor->setValue($row, $path, $content);
+            $this->accessor->setValue($row, $path, $content);
+        }
     }
 
     /**
@@ -70,23 +79,24 @@ class AttributeColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
-        $value = null;
-        $path  = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
 
-        if ($this->accessor->isReadable($row, $path) && $this->isEditableContentRequired($row)) {
+        if ($this->accessor->isReadable($row, $path)) {
             // e.g. comments[ ].createdBy.username
             //     => $path = [comments]
             //     => $value = [createdBy][username]
 
-            $entries = $this->accessor->getValue($row, $path);
+            $entries          = $this->accessor->getValue($row, $path);
+            $renderAttributes = is_callable($this->attributes) ? call_user_func($this->attributes, $row) : (array)$this->attributes;
 
-            if (count($entries) > 0) {
-                foreach ($entries as $key => $entry) {
-                    $currentPath = $path . '[' . $key . ']' . $value;
+            if (is_array($entries) && count($entries) > 0) {
+                foreach (array_keys($entries) as $key) {
+                    $currentPath = $path . '[' . $key . ']' . ($value ?? '');
 
-                    $content = $this->renderTemplate($this->accessor->getValue($row, $currentPath));
+                    $content = $this->renderTemplate($this->accessor->getValue($row, $currentPath), $renderAttributes);
 
                     $this->accessor->setValue($row, $currentPath, $content);
                 }
@@ -100,6 +110,7 @@ class AttributeColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/attributeColumn.html.twig';
@@ -108,6 +119,7 @@ class AttributeColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnType()
     {
         return parent::ACTION_COLUMN;
@@ -119,7 +131,10 @@ class AttributeColumn extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -130,13 +145,13 @@ class AttributeColumn extends AbstractColumn
                                ]);
 
         $resolver->setAllowedTypes('filter', 'array');
-        $resolver->setAllowedTypes('attributes', ['null', 'array', 'Closure']);
+        $resolver->setAllowedTypes('attributes', ['null', 'array', Closure::class]);
 
         return $this;
     }
 
     /**
-     * @return Closure
+     * @return array<string, mixed>|Closure|null
      */
     public function getAttributes()
     {
@@ -144,13 +159,13 @@ class AttributeColumn extends AbstractColumn
     }
 
     /**
-     * @param Closure $attributes
+     * @param array<string, mixed>|Closure|null $attributes
      *
      * @return $this
      * @throws Exception
      *
      */
-    public function setAttributes($attributes)
+    public function setAttributes($attributes): self
     {
         $this->attributes = $attributes;
 
@@ -164,19 +179,21 @@ class AttributeColumn extends AbstractColumn
     /**
      * Render template.
      *
-     * @param string|null $data
+     * @param string|null          $data
+     * @param array<string, mixed> $attributes
      *
      * @return string
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    private function renderTemplate(?string $data)
+    private function renderTemplate(?string $data, array $attributes = []): string
     {
         return $this->twig->render(
             $this->getCellContentTemplate(),
             [
-                'data' => $data,
+                'data'       => $data,
+                'attributes' => $attributes,
             ],
         );
     }

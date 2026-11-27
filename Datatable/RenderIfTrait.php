@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -34,9 +35,11 @@ trait RenderIfTrait
     /**
      * Checks whether the object may be added.
      *
+     * @param array<array-key, mixed> $row
+     *
      * @return bool
      */
-    public function callRenderIfClosure(array $row = [])
+    public function callRenderIfClosure(array $row = []): bool
     {
         if ($this->renderIf instanceof Closure) {
             return call_user_func($this->renderIf, $row);
@@ -52,7 +55,7 @@ trait RenderIfTrait
     /**
      * @return Closure|null
      */
-    public function getRenderIf()
+    public function getRenderIf(): ?callable
     {
         return $this->renderIf;
     }
@@ -60,9 +63,9 @@ trait RenderIfTrait
     /**
      * @param Closure|null $renderIf
      *
-     * @return $this
+     * @return self
      */
-    public function setRenderIf($renderIf)
+    public function setRenderIf($renderIf): self
     {
         $this->renderIf = $renderIf;
 

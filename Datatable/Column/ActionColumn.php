@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,7 +13,9 @@
 namespace Sg\DatatablesBundle\Datatable\Column;
 
 use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Sg\DatatablesBundle\Datatable\Action\Action;
 use Sg\DatatablesBundle\Datatable\Helper;
 use Sg\DatatablesBundle\Datatable\HtmlContainerTrait;
@@ -21,6 +24,7 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_key_exists;
 use function count;
 use function is_array;
 use function is_bool;
@@ -40,9 +44,9 @@ class ActionColumn extends AbstractColumn
      * The Actions container.
      * A required option.
      *
-     * @var array
+     * @var array<int, Action>
      */
-    protected $actions;
+    protected $actions = [];
 
     //-------------------------------------------------
     // ColumnInterface
@@ -51,6 +55,7 @@ class ActionColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function dqlConstraint($dql)
     {
         return $dql === null;
@@ -59,6 +64,7 @@ class ActionColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isSelectColumn()
     {
         return false;
@@ -67,13 +73,13 @@ class ActionColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function addDataToOutputArray(array &$row)
     {
-        $actionRowItems = [];
+        $actionRowItems = array_map(static function (Action $action) use ($row) { return $action->callRenderIfClosure($row); }, $this->actions);
 
-        /** @var Action $action */
-        foreach ($this->actions as $actionKey => $action) {
-            $actionRowItems[$actionKey] = $action->callRenderIfClosure($row);
+        if (!is_array($row['sg_datatables_actions'] ?? null)) {
+            $row['sg_datatables_actions'] = [];
         }
 
         $row['sg_datatables_actions'][$this->getIndex()] = $actionRowItems;
@@ -84,27 +90,27 @@ class ActionColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
         $parameters = [];
         $attributes = [];
         $values     = [];
 
-        /** @var Action $action */
         foreach ($this->actions as $actionKey => $action) {
             $routeParameters = $action->getRouteParameters();
             if (is_array($routeParameters)) {
                 foreach ($routeParameters as $key => $value) {
-                    if (isset($row[$value])) {
+                    if (array_key_exists($value, $row) && $row[$value] !== null) {
                         $parameters[$actionKey][$key] = $row[$value];
                     } else {
-                        $path  = Helper::getDataPropertyPath($value);
+                        [$path] = Helper::getDataPropertyPath($value);
                         $entry = $this->accessor->getValue($row, $path);
 
-                        if (!empty($entry)) {
-                            $parameters[$actionKey][$key] = $entry;
-                        } else {
+                        if ($entry === null || $entry === false || $entry === 0 || $entry === 0.0 || $entry === '' || $entry === '0' || $entry === []) {
                             $parameters[$actionKey][$key] = $value;
+                        } else {
+                            $parameters[$actionKey][$key] = $entry;
                         }
                     }
                 }
@@ -125,7 +131,7 @@ class ActionColumn extends AbstractColumn
 
             if ($action->isButton()) {
                 if ($action->getButtonValue() !== null) {
-                    if (isset($row[$action->getButtonValue()])) {
+                    if (array_key_exists($action->getButtonValue(), $row) && $row[$action->getButtonValue()] !== null) {
                         $values[$actionKey] = $row[$action->getButtonValue()];
                     } else {
                         $values[$actionKey] = $action->getButtonValue();
@@ -151,7 +157,7 @@ class ActionColumn extends AbstractColumn
                 'route_parameters'     => $parameters,
                 'attributes'           => $attributes,
                 'values'               => $values,
-                'render_if_actions'    => $row['sg_datatables_actions'][$this->index],
+                'render_if_actions'    => is_array($row['sg_datatables_actions'] ?? null) ? $row['sg_datatables_actions'][$this->index] : [],
                 'start_html_container' => $this->startHtml,
                 'end_html_container'   => $this->endHtml,
             ],
@@ -160,8 +166,10 @@ class ActionColumn extends AbstractColumn
 
     /**
      * {@inheritdoc}
+     *
      * @throws Exception
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
         throw new Exception('ActionColumn::renderToMany(): This function should never be called.');
@@ -170,6 +178,7 @@ class ActionColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/action.html.twig';
@@ -178,6 +187,7 @@ class ActionColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnType()
     {
         return parent::ACTION_COLUMN;
@@ -189,7 +199,10 @@ class ActionColumn extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -230,15 +243,17 @@ class ActionColumn extends AbstractColumn
     /**
      * @return Action[]
      */
-    public function getActions()
+    public function getActions(): array
     {
         return $this->actions;
     }
 
     /**
-     * @return $this
-     * @throws Exception
+     * @param array<int, array<string, mixed>> $actions
      *
+     * @return $this
+     *
+     * @throws Exception|TypesException
      */
     public function setActions(array $actions)
     {
@@ -256,10 +271,11 @@ class ActionColumn extends AbstractColumn
     /**
      * Add action.
      *
-     * @param array $action
+     * @param array<string, mixed> $action
      *
      * @return $this
-     * @throws Exception
+     *
+     * @throws TypesException|Exception
      */
     public function addAction(array $action)
     {
@@ -274,11 +290,11 @@ class ActionColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function removeAction(Action $action)
+    public function removeAction(Action $action): self
     {
-        foreach ($this->actions as $k => $a) {
-            if ($action === $a) {
-                unset($this->actions[$k]);
+        foreach ($this->actions as $index => $existingAction) {
+            if ($action === $existingAction) {
+                unset($this->actions[$index]);
 
                 break;
             }
@@ -290,6 +306,7 @@ class ActionColumn extends AbstractColumn
     /**
      * @return bool
      */
+    #[Override]
     public function getOrderable()
     {
         return false;
@@ -298,6 +315,7 @@ class ActionColumn extends AbstractColumn
     /**
      * @return bool
      */
+    #[Override]
     public function getSearchable()
     {
         return false;

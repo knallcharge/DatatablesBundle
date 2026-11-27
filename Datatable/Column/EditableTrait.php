@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -15,6 +16,7 @@ use Exception;
 use Sg\DatatablesBundle\Datatable\Editable\EditableInterface;
 use Sg\DatatablesBundle\Datatable\Factory;
 
+use function array_key_exists;
 use function count;
 use function is_array;
 use function is_string;
@@ -39,30 +41,29 @@ trait EditableTrait
     /**
      * @return EditableInterface|null
      */
-    public function getEditable()
+    public function getEditable(): ?EditableInterface
     {
         return $this->editable;
     }
 
     /**
-     * @param array|null $editableClassAndOptions
+     * @param array<int, mixed>|EditableInterface|null $editableClassAndOptions
      *
-     * @return $this
+     * @return self
      * @throws Exception
-     *
      */
-    public function setEditable($editableClassAndOptions)
+    public function setEditable($editableClassAndOptions): self
     {
         if (is_array($editableClassAndOptions)) {
             if (count($editableClassAndOptions) !== 2) {
                 throw new Exception('EditableTrait::setEditable(): Two arguments expected.');
             }
 
-            if (!isset($editableClassAndOptions[0]) || !is_string($editableClassAndOptions[0]) && !$editableClassAndOptions[0] instanceof EditableInterface) {
+            if (!array_key_exists(0, $editableClassAndOptions) || !is_string($editableClassAndOptions[0]) && !$editableClassAndOptions[0] instanceof EditableInterface) {
                 throw new Exception('EditableTrait::setEditable(): Set a Editable class.');
             }
 
-            if (!isset($editableClassAndOptions[1]) || !is_array($editableClassAndOptions[1])) {
+            if (!array_key_exists(1, $editableClassAndOptions) || !is_array($editableClassAndOptions[1])) {
                 throw new Exception('EditableTrait::setEditable(): Set an options array.');
             }
 
@@ -84,7 +85,7 @@ trait EditableTrait
      *
      * @return string
      */
-    protected function getColumnClassEditableSelector()
+    protected function getColumnClassEditableSelector(): string
     {
         return 'sg-datatables-' . $this->getDatatableName() . '-editable-column-' . $this->index;
     }

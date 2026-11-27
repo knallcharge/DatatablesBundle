@@ -1,5 +1,5 @@
 <?php /** @noinspection DuplicatedCode */
-/** @noinspection DuplicatedCode */
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +12,8 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
+use Override;
 use Sg\DatatablesBundle\Datatable\Editable\EditableInterface;
 use Sg\DatatablesBundle\Datatable\Filter\SelectFilter;
 use Sg\DatatablesBundle\Datatable\Helper;
@@ -21,8 +23,10 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function count;
 use function in_array;
+use function is_array;
 
 /**
  * Class BooleanColumn
@@ -84,12 +88,13 @@ class BooleanColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $path = Helper::getDataPropertyPath($this->data);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
-            if ($this->isEditableContentRequired($row) === true) {
+            if ($this->editable !== null && $this->isEditableContentRequired($row) === true) {
                 $content = $this->renderTemplate($this->accessor->getValue($row, $path), $row[$this->editable->getPk()]);
             } else {
                 $content = $this->renderTemplate($this->accessor->getValue($row, $path));
@@ -106,20 +111,20 @@ class BooleanColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
-        $value = null;
-        $path  = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
             $entries = $this->accessor->getValue($row, $path);
 
-            if (count($entries) > 0) {
-                foreach ($entries as $key => $entry) {
-                    $currentPath       = $path . '[' . $key . ']' . $value;
+            if (is_array($entries) && count($entries) > 0) {
+                foreach (array_keys($entries) as $key) {
+                    $currentPath       = $path . '[' . $key . ']' . ($value ?? '');
                     $currentObjectPath = Helper::getPropertyPathObjectNotation($path, $key, $value);
 
-                    if ($this->isEditableContentRequired($row) === true) {
+                    if ($this->editable !== null && $this->isEditableContentRequired($row) === true) {
                         $content = $this->renderTemplate(
                             $this->accessor->getValue($row, $currentPath),
                             $row[$this->editable->getPk()],
@@ -141,6 +146,7 @@ class BooleanColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate(): string
     {
         return '@SgDatatables/render/boolean.html.twig';
@@ -149,8 +155,11 @@ class BooleanColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      *
+     * @return string|null
+     *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderPostCreateDatatableJsContent()
     {
         if ($this->editable instanceof EditableInterface) {
@@ -175,7 +184,10 @@ class BooleanColumn extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -204,7 +216,7 @@ class BooleanColumn extends AbstractColumn
         $resolver->setAllowedTypes('false_label', ['null', 'string']);
         $resolver->setAllowedTypes('editable', ['null', 'array']);
 
-        $resolver->setNormalizer('true_label', function (Options $options, $value) {
+        $resolver->setNormalizer('true_label', static function (Options $options, ?string $value) {
             if ($options['true_icon'] === null && $value === null) {
                 $value = self::RENDER_TRUE_VALUE;
             }
@@ -212,7 +224,7 @@ class BooleanColumn extends AbstractColumn
             return $value;
         });
 
-        $resolver->setNormalizer('false_label', function (Options $options, $value) {
+        $resolver->setNormalizer('false_label', static function (Options $options, ?string $value) {
             if ($options['false_icon'] === null && $value === null) {
                 $value = self::RENDER_FALSE_VALUE;
             }
@@ -230,7 +242,7 @@ class BooleanColumn extends AbstractColumn
     /**
      * @return string|null
      */
-    public function getTrueIcon()
+    public function getTrueIcon(): ?string
     {
         return $this->trueIcon;
     }
@@ -240,7 +252,7 @@ class BooleanColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setTrueIcon($trueIcon)
+    public function setTrueIcon($trueIcon): self
     {
         $this->trueIcon = $trueIcon;
 
@@ -250,7 +262,7 @@ class BooleanColumn extends AbstractColumn
     /**
      * @return string|null
      */
-    public function getFalseIcon()
+    public function getFalseIcon(): ?string
     {
         return $this->falseIcon;
     }
@@ -260,7 +272,7 @@ class BooleanColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setFalseIcon($falseIcon)
+    public function setFalseIcon($falseIcon): self
     {
         $this->falseIcon = $falseIcon;
 
@@ -270,7 +282,7 @@ class BooleanColumn extends AbstractColumn
     /**
      * @return string|null
      */
-    public function getTrueLabel()
+    public function getTrueLabel(): ?string
     {
         return $this->trueLabel;
     }
@@ -280,7 +292,7 @@ class BooleanColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setTrueLabel($trueLabel)
+    public function setTrueLabel($trueLabel): self
     {
         $this->trueLabel = $trueLabel;
 
@@ -290,7 +302,7 @@ class BooleanColumn extends AbstractColumn
     /**
      * @return string|null
      */
-    public function getFalseLabel()
+    public function getFalseLabel(): ?string
     {
         return $this->falseLabel;
     }
@@ -300,7 +312,7 @@ class BooleanColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setFalseLabel($falseLabel)
+    public function setFalseLabel($falseLabel): self
     {
         $this->falseLabel = $falseLabel;
 
@@ -314,16 +326,16 @@ class BooleanColumn extends AbstractColumn
     /**
      * Render template.
      *
-     * @param string|null $data
-     * @param null        $pk
-     * @param null        $path
+     * @param string|null     $data
+     * @param string|int|null $primaryKey
+     * @param string|null     $path
      *
      * @return string
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    private function renderTemplate($data, $pk = null, $path = null)
+    private function renderTemplate($data, $primaryKey = null, $path = null): string
     {
         $renderVars = [
             'data'            => $this->isCustomDql() && in_array($data, [0, 1, '0', '1'], true) ? (bool)$data : $data,
@@ -335,10 +347,10 @@ class BooleanColumn extends AbstractColumn
         ];
 
         // editable vars
-        if ($pk !== null) {
+        if ($primaryKey !== null && $this->editable !== null) {
             $renderVars = array_merge($renderVars, [
                 'column_class_editable_selector' => $this->getColumnClassEditableSelector(),
-                'pk'                             => $pk,
+                'pk'                             => $primaryKey,
                 'path'                           => $path,
                 'empty_text'                     => $this->editable->getEmptyText(),
             ]);

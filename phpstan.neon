@@ -1,0 +1,221 @@
+includes:
+    - phar://phpstan.phar/conf/bleedingEdge.neon
+    - vendor/slam/phpstan-extensions/conf/not-now-rules.neon
+    - vendor/slam/phpstan-extensions/conf/symfony-rules.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
+    - vendor/orrison/meliorstan/config/extension.neon
+    - phpstan-baseline.neon
+rules:
+    - Symplify\PHPStanRules\Rules\CheckRequiredInterfaceInContractNamespaceRule
+    - Symplify\PHPStanRules\Rules\ClassNameRespectsParentSuffixRule
+    - Symplify\PHPStanRules\Rules\PreventParentMethodVisibilityOverrideRule
+    - Symplify\PHPStanRules\Rules\RequireAttributeNameRule
+    - Orrison\MeliorStan\Rules\PascalCaseClassName\PascalCaseClassNameRule
+    - Orrison\MeliorStan\Rules\CamelCaseMethodName\CamelCaseMethodNameRule
+    - Orrison\MeliorStan\Rules\BooleanGetMethodName\BooleanGetMethodNameRule
+    - Orrison\MeliorStan\Rules\CamelCaseParameterName\CamelCaseParameterNameRule
+    - Orrison\MeliorStan\Rules\CamelCasePropertyName\CamelCasePropertyNameRule
+    - Orrison\MeliorStan\Rules\CamelCaseVariableName\CamelCaseVariableNameRule
+    - Orrison\MeliorStan\Rules\ConstantNamingConventions\ConstantNamingConventionsRule
+    - Orrison\MeliorStan\Rules\ConstructorWithNameAsEnclosingClass\ConstructorWithNameAsEnclosingClassRule
+    - Orrison\MeliorStan\Rules\LongClassName\LongClassNameRule
+    - Orrison\MeliorStan\Rules\ShortClassName\ShortClassNameRule
+    - Orrison\MeliorStan\Rules\TraitConstantNamingConventions\TraitConstantNamingConventionsRule
+    - Orrison\MeliorStan\Rules\LongVariable\LongVariableRule
+    - Orrison\MeliorStan\Rules\MissingImport\MissingImportRule
+    - Orrison\MeliorStan\Rules\ShortMethodName\ShortMethodNameRule
+    - Orrison\MeliorStan\Rules\ShortVariable\ShortVariableRule
+    - Orrison\MeliorStan\Rules\ForbidPestPhpOnly\ForbidPestPhpOnlyRule
+    - Orrison\MeliorStan\Rules\UnusedFormalParameter\UnusedFormalParameterRule
+    - Orrison\MeliorStan\Rules\UnusedLocalVariable\UnusedLocalVariableRule
+    - Orrison\MeliorStan\Rules\IfStatementAssignment\IfStatementAssignmentRule
+    - Orrison\MeliorStan\Rules\DevelopmentCodeFragment\DevelopmentCodeFragmentRule
+    - Orrison\MeliorStan\Rules\ErrorControlOperator\ErrorControlOperatorRule
+    - Orrison\MeliorStan\Rules\ForbidCountInLoopExpressions\ForbidCountInLoopExpressionsRule
+    - Orrison\MeliorStan\Rules\ForbidEvalExpressions\ForbidEvalExpressionsRule
+    - Orrison\MeliorStan\Rules\ForbidExitExpressions\ForbidExitExpressionsRule
+    - Orrison\MeliorStan\Rules\ForbidGotoStatements\ForbidGotoStatementsRule
+    - Orrison\MeliorStan\Rules\DepthOfInheritance\DepthOfInheritanceRule
+    - Orrison\MeliorStan\Rules\ExcessiveParameterList\ExcessiveParameterListRule
+    - Orrison\MeliorStan\Rules\ExcessivePublicCount\ExcessivePublicCountRule
+    - Orrison\MeliorStan\Rules\TooManyMethods\TooManyMethodsRule
+    - Orrison\MeliorStan\Rules\MissingClosureParameterTypehint\MissingClosureParameterTypehintRule
+services:
+    -
+        class: Symplify\PHPStanRules\Rules\ClassNameRespectsParentSuffixRule
+        tags: [phpstan.rules.rule]
+        arguments:
+            parentClasses:
+                - Symfony\Component\Console\Command\Command
+                - Exception
+    -
+        class: ShipMonk\PHPStan\Visitor\UnusedExceptionVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: ShipMonk\PHPStan\Visitor\UnusedMatchVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: ShipMonk\PHPStan\Visitor\TopLevelConstructorPropertyFetchMarkingVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+parameters:
+    level: 9
+    scanDirectories:
+        - Controller
+        - Datatable
+        - DependencyInjection
+        - Resources
+        - Response
+        - Tests
+        - Twig
+    scanFiles:
+        - SgDatatablesBundle.php
+    paths:
+        - Controller
+        - Datatable
+        - DependencyInjection
+        - Resources
+        - Response
+        - Tests
+        - Twig
+        - SgDatatablesBundle.php
+    excludePaths:
+        - Tests/bootstrap.php
+    parallel:
+        processTimeout: 300.0
+    checkMissingOverrideMethodAttribute: true
+    checkMissingOverridePropertyAttribute: true
+    symplify:
+        configurable: false
+        doctrine: false
+    ergebnis:
+        noSwitch:
+            enabled: false
+        noExtends:
+            enabled: false
+        noNamedArgument:
+            enabled: false
+        finalInAbstractClass:
+            enabled: false
+        testCaseWithSuffix:
+            enabled: false
+        noParameterWithNullableTypeDeclaration:
+            enabled: false
+        noParameterWithNullDefaultValue:
+            enabled: false
+        noNullableReturnTypeDeclaration:
+            enabled: false
+        noConstructorParameterWithDefaultValue:
+            enabled: false
+    reportMaybesInMethodSignatures: false
+    shipmonkRules:
+        forbidCheckedExceptionInCallable:
+            enabled: false
+    treatPhpDocTypesAsCertain: false
+    voku:
+        checkForAssignments: true
+        checkYodaConditions: true
+    meliorstan:
+        pascal_case_class_name:
+            allow_consecutive_uppercase: true
+        camel_case_method_name:
+            allow_consecutive_uppercase: true
+            allow_underscore_prefix: false
+        boolean_get_method_name:
+            check_parameterized_methods: false
+        camel_case_parameter_name:
+            allow_consecutive_uppercase: true
+            allow_underscore_prefix: false
+        camel_case_property_name:
+            allow_consecutive_uppercase: true
+            allow_underscore_prefix: false
+        camel_case_variable_name:
+            allow_consecutive_uppercase: false
+            allow_underscore_prefix: false
+        long_class_name:
+            maximum: 50
+        short_class_name:
+            minimum: 3
+        long_variable:
+            maximum: 32
+            allow_in_for_loops: false
+            allow_in_foreach: false
+            allow_in_catch: false
+        missing_import:
+            ignore_global: false
+        short_method_name:
+            minimum_length: 3
+        short_variable:
+            minimum_length: 3
+            exceptions: ['em', 'id', 'qb']
+            allow_in_for_loops: true
+            allow_in_foreach: false
+            allow_in_catch: true
+        unused_formal_parameter:
+            allow_unused_with_inheritdoc: true
+            allow_overriding_methods: true
+        unused_local_variable:
+            allow_unused_foreach_variables: false
+        development_code_fragment:
+            unwanted_functions:
+                - dump
+                - dd
+                - var_dump
+                - print_r
+        depth_of_inheritance:
+            maximum: 6
+        excessive_parameter_list:
+            maximum: 10
+        excessive_public_count:
+            maximum: 45
+            ignore_pattern: '^(get|set|is)'
+        too_many_methods:
+            max_methods: 25
+            ignore_pattern: '^(get|set|is)'
+    ignoreErrors:
+        -
+            identifiers:
+                - comparisonOperandsOrder.yodaStyle
+                - parameter.unused
+                - symplify.forbiddenTrait
+                - symplify.noReturnSetterMethod
+                - shipmonk.deadMethod
+                - thecodingmachine.exceptionBaseClassThrown
+                - parameter.defaultValueNotNull
+                - exception.raw
+                - ergebnis.noParameterPassedByReference
+                - symplify.requiredInterfaceContractNamespace
+                - MeliorStan.booleanGetMethodName
+                - symplify.forbiddenExtendOfNonAbstractClass
+                - phpunit.mocking.finalClass
+                - phpunit.mocking.abstractClass
+                - ergebnis.noParameterWithContainerTypeDeclaration
+                - classConstant.deprecated
+                - foreach.nonIterable
+                - cast.int
+                - cast.string
+                - offsetAccess.invalidOffset
+                - shipmonk.unsafeArrayKey
+                - timecall.forbidden
+                - disallowed.function
+                - staticMethod.deprecated
+                - method.deprecated
+                - method.deprecatedClass
+                - argument.templateType
+                - booleanNot.exprNotBoolean
+                - missingType.parameter
+                - return.void
+                - property.notFound
+                - shipmonk.stringInterpolationWithNull
+                - return.missing
+                - shipmonk.forbiddenCast
+                - shipmonk.nonNormalizedType
+                - symplify.noJustPropertyAssign
+                - MeliorStan.countInLoopExpression
+                - method.notFound
+                - newdate.implicitTime.forbidden

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -13,6 +14,7 @@ namespace Sg\DatatablesBundle\Datatable\Filter;
 
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
+use Override;
 
 /**
  * Class TextFilter
@@ -26,6 +28,7 @@ class TextFilter extends AbstractFilter
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getTemplate()
     {
         return '@SgDatatables/filter/input.html.twig';
@@ -33,7 +36,10 @@ class TextFilter extends AbstractFilter
 
     /**
      * {@inheritdoc}
+     *
+     * @param string $searchValue
      */
+    #[Override]
     public function addAndExpression(Andx $andExpr, QueryBuilder $qb, $searchField, $searchValue, $searchTypeOfField, &$parameterCounter)
     {
         return $this->getExpression($andExpr, $qb, $this->searchType, $searchField, $searchValue, $searchTypeOfField, $parameterCounter);

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -19,7 +21,7 @@ use function is_array;
 /**
  * Class Callbacks
  */
-class Callbacks
+final class Callbacks
 {
     use OptionsTrait;
 
@@ -30,103 +32,103 @@ class Callbacks
     /**
      * Callback for whenever a TR element is created for the table's body.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $createdRow;
 
     /**
      * Function that is called every time DataTables performs a draw.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $drawCallback;
 
     /**
      * Footer display callback function.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $footerCallback;
 
     /**
      * Number formatting callback function.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $formatNumber;
 
     /**
      * Header display callback function.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $headerCallback;
 
     /**
      * Table summary information display callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $infoCallback;
 
     /**
      * Initialisation complete callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $initComplete;
 
     /**
      * Pre-draw callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $preDrawCallback;
 
     /**
      * Row draw callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $rowCallback;
 
     /**
      * Callback that defines where and how a saved state should be loaded.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateLoadCallback;
 
     /**
      * State loaded callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateLoaded;
 
     /**
      * State loaded - data manipulation callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateLoadParams;
 
     /**
      * Callback that defines how the table state is stored and where.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateSaveCallback;
 
     /**
      * State save - data manipulation callback.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateSaveParams;
 
     /**
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct()
     {
@@ -142,7 +144,7 @@ class Callbacks
      *
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'created_row'         => null,
@@ -184,20 +186,20 @@ class Callbacks
     //-------------------------------------------------
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getCreatedRow()
+    public function getCreatedRow(): ?array
     {
         return $this->createdRow;
     }
 
     /**
-     * @param array|null $createdRow
+     * @param array<string, mixed>|null $createdRow
      *
      * @return $this
      * @throws Exception
      */
-    public function setCreatedRow($createdRow)
+    public function setCreatedRow($createdRow): self
     {
         if (is_array($createdRow)) {
             $this->validateArrayForTemplateAndOther($createdRow);
@@ -209,20 +211,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getDrawCallback()
+    public function getDrawCallback(): ?array
     {
         return $this->drawCallback;
     }
 
     /**
-     * @param array|null $drawCallback
+     * @param array<string, mixed>|null $drawCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setDrawCallback($drawCallback)
+    public function setDrawCallback($drawCallback): self
     {
         if (is_array($drawCallback)) {
             $this->validateArrayForTemplateAndOther($drawCallback);
@@ -234,20 +236,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getFooterCallback()
+    public function getFooterCallback(): ?array
     {
         return $this->footerCallback;
     }
 
     /**
-     * @param array|null $footerCallback
+     * @param array<string, mixed>|null $footerCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setFooterCallback($footerCallback)
+    public function setFooterCallback($footerCallback): self
     {
         if (is_array($footerCallback)) {
             $this->validateArrayForTemplateAndOther($footerCallback);
@@ -259,20 +261,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getFormatNumber()
+    public function getFormatNumber(): ?array
     {
         return $this->formatNumber;
     }
 
     /**
-     * @param array|null $formatNumber
+     * @param array<string, mixed>|null $formatNumber
      *
      * @return $this
      * @throws Exception
      */
-    public function setFormatNumber($formatNumber)
+    public function setFormatNumber($formatNumber): self
     {
         if (is_array($formatNumber)) {
             $this->validateArrayForTemplateAndOther($formatNumber);
@@ -284,20 +286,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getHeaderCallback()
+    public function getHeaderCallback(): ?array
     {
         return $this->headerCallback;
     }
 
     /**
-     * @param array|null $headerCallback
+     * @param array<string, mixed>|null $headerCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setHeaderCallback($headerCallback)
+    public function setHeaderCallback($headerCallback): self
     {
         if (is_array($headerCallback)) {
             $this->validateArrayForTemplateAndOther($headerCallback);
@@ -309,20 +311,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getInfoCallback()
+    public function getInfoCallback(): ?array
     {
         return $this->infoCallback;
     }
 
     /**
-     * @param array|null $infoCallback
+     * @param array<string, mixed>|null $infoCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setInfoCallback($infoCallback)
+    public function setInfoCallback($infoCallback): self
     {
         if (is_array($infoCallback)) {
             $this->validateArrayForTemplateAndOther($infoCallback);
@@ -334,20 +336,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getInitComplete()
+    public function getInitComplete(): ?array
     {
         return $this->initComplete;
     }
 
     /**
-     * @param array|null $initComplete
+     * @param array<string, mixed>|null $initComplete
      *
      * @return $this
      * @throws Exception
      */
-    public function setInitComplete($initComplete)
+    public function setInitComplete($initComplete): self
     {
         if (is_array($initComplete)) {
             $this->validateArrayForTemplateAndOther($initComplete);
@@ -359,20 +361,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getPreDrawCallback()
+    public function getPreDrawCallback(): ?array
     {
         return $this->preDrawCallback;
     }
 
     /**
-     * @param array|null $preDrawCallback
+     * @param array<string, mixed>|null $preDrawCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setPreDrawCallback($preDrawCallback)
+    public function setPreDrawCallback($preDrawCallback): self
     {
         if (is_array($preDrawCallback)) {
             $this->validateArrayForTemplateAndOther($preDrawCallback);
@@ -384,20 +386,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getRowCallback()
+    public function getRowCallback(): ?array
     {
         return $this->rowCallback;
     }
 
     /**
-     * @param array|null $rowCallback
+     * @param array<string, mixed>|null $rowCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setRowCallback($rowCallback)
+    public function setRowCallback($rowCallback): self
     {
         if (is_array($rowCallback)) {
             $this->validateArrayForTemplateAndOther($rowCallback);
@@ -409,20 +411,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateLoadCallback()
+    public function getStateLoadCallback(): ?array
     {
         return $this->stateLoadCallback;
     }
 
     /**
-     * @param array|null $stateLoadCallback
+     * @param array<string, mixed>|null $stateLoadCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateLoadCallback($stateLoadCallback)
+    public function setStateLoadCallback($stateLoadCallback): self
     {
         if (is_array($stateLoadCallback)) {
             $this->validateArrayForTemplateAndOther($stateLoadCallback);
@@ -434,20 +436,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateLoaded()
+    public function getStateLoaded(): ?array
     {
         return $this->stateLoaded;
     }
 
     /**
-     * @param array|null $stateLoaded
+     * @param array<string, mixed>|null $stateLoaded
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateLoaded($stateLoaded)
+    public function setStateLoaded($stateLoaded): self
     {
         if (is_array($stateLoaded)) {
             $this->validateArrayForTemplateAndOther($stateLoaded);
@@ -459,20 +461,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateLoadParams()
+    public function getStateLoadParams(): ?array
     {
         return $this->stateLoadParams;
     }
 
     /**
-     * @param array|null $stateLoadParams
+     * @param array<string, mixed>|null $stateLoadParams
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateLoadParams($stateLoadParams)
+    public function setStateLoadParams($stateLoadParams): self
     {
         if (is_array($stateLoadParams)) {
             $this->validateArrayForTemplateAndOther($stateLoadParams);
@@ -484,20 +486,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateSaveCallback()
+    public function getStateSaveCallback(): ?array
     {
         return $this->stateSaveCallback;
     }
 
     /**
-     * @param array|null $stateSaveCallback
+     * @param array<string, mixed>|null $stateSaveCallback
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateSaveCallback($stateSaveCallback)
+    public function setStateSaveCallback($stateSaveCallback): self
     {
         if (is_array($stateSaveCallback)) {
             $this->validateArrayForTemplateAndOther($stateSaveCallback);
@@ -509,20 +511,20 @@ class Callbacks
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateSaveParams()
+    public function getStateSaveParams(): ?array
     {
         return $this->stateSaveParams;
     }
 
     /**
-     * @param array|null $stateSaveParams
+     * @param array<string, mixed>|null $stateSaveParams
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateSaveParams($stateSaveParams)
+    public function setStateSaveParams($stateSaveParams): self
     {
         if (is_array($stateSaveParams)) {
             $this->validateArrayForTemplateAndOther($stateSaveParams);

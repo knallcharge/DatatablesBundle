@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +13,7 @@
 namespace Sg\DatatablesBundle\Tests\Column;
 
 use DateTime;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionException;
@@ -21,8 +23,8 @@ use Sg\DatatablesBundle\Datatable\Column\ArrayColumn;
  * Class ArrayColumnTest
  *
  * @internal
- * @coversNothing
  */
+#[CoversNothing]
 final class ArrayColumnTest extends TestCase
 {
     /**
@@ -31,8 +33,8 @@ final class ArrayColumnTest extends TestCase
     public function testIsAssociative(): void
     {
         $arrayColumn = new ArrayColumn();
-        self::assertFalse(static::callMethod($arrayColumn, 'isAssociative', [['a', 'b']]));
-        self::assertTrue(static::callMethod($arrayColumn, 'isAssociative', [['a' => 1, 'b' => 1]]));
+        self::assertFalse(self::callMethod($arrayColumn, 'isAssociative', [['a', 'b']]));
+        self::assertTrue(self::callMethod($arrayColumn, 'isAssociative', [['a' => 1, 'b' => 1]]));
     }
 
     /**
@@ -41,25 +43,22 @@ final class ArrayColumnTest extends TestCase
     public function testArrayToString(): void
     {
         $arrayColumn = new ArrayColumn();
-        $result      = static::callMethod($arrayColumn, 'arrayToString', [['a', 'b' => ['d' => new DateTime()]]]);
+        $result      = self::callMethod($arrayColumn, 'arrayToString', [['a', 'b' => ['d' => new DateTime()]]]);
         self::assertNotEmpty($result);
         self::assertIsString($result);
     }
 
     /**
-     * @param       $obj
-     * @param       $name
-     * @param array $args
+     * @param object             $obj
+     * @param string             $name
+     * @param array<int, mixed>  $args
      *
      * @return mixed
      * @throws ReflectionException
      */
-    public static function callMethod($obj, $name, array $args)
+    public static function callMethod($obj, $name, array $args): mixed
     {
-        $class  = new ReflectionClass($obj);
-        $method = $class->getMethod($name);
-        $method->setAccessible(true);
-
-        return $method->invokeArgs($obj, $args);
+        $class = new ReflectionClass($obj);
+        return $class->getMethod($name)->invokeArgs($obj, $args);
     }
 }

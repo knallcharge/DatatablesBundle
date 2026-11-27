@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +13,8 @@
 namespace Sg\DatatablesBundle\Datatable\Action;
 
 use Exception;
+use Override;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 use function array_key_exists;
 use function is_array;
@@ -22,16 +25,39 @@ use function is_array;
 class MultiselectAction extends Action
 {
     //-------------------------------------------------
+    // Options
+    //-------------------------------------------------
+
+    /**
+     * {@inheritdoc}
+     *
+     * A MultiselectAction is rendered once for the whole datatable, not per row,
+     * so unlike a plain Action its 'attributes' option cannot be a per-row Closure.
+     *
+     * @return $this
+     */
+    #[Override]
+    public function configureOptions(OptionsResolver $resolver)
+    {
+        parent::configureOptions($resolver);
+
+        $resolver->setAllowedTypes('attributes', ['null', 'array']);
+
+        return $this;
+    }
+
+    //-------------------------------------------------
     // Getters && Setters
     //-------------------------------------------------
 
     /**
-     * @param array|null $attributes
+     * @param array<string, mixed>|null $attributes
      *
      * @return $this
      * @throws Exception
      *
      */
+    #[Override]
     public function setAttributes($attributes)
     {
         $value = 'sg-datatables-' . $this->datatableName . '-multiselect-action';
@@ -47,7 +73,7 @@ class MultiselectAction extends Action
                 $attributes['class'] = $value;
             }
         } else {
-            $attributes['class'] = $value;
+            $attributes = ['class' => $value];
         }
 
         $this->attributes = $attributes;

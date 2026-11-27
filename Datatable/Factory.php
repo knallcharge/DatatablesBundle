@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -18,7 +19,7 @@ use function is_string;
 /**
  * Class Factory
  */
-class Factory
+final class Factory
 {
     /**
      * Create.
@@ -27,7 +28,9 @@ class Factory
      */
     public static function create($class, $interface)
     {
-        if (empty($class) || !is_string($class) && !$class instanceof $interface) {
+        $classIsEmpty = $class === null || $class === false || $class === 0 || $class === 0.0 || $class === '' || $class === '0' || $class === [];
+
+        if ($classIsEmpty || (!is_string($class) && !$class instanceof $interface)) {
             throw new Exception("Factory::create(): String or $interface expected.");
         }
 

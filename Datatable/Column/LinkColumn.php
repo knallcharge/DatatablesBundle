@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,9 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Closure;
+use Doctrine\DBAL\Types\Exception\TypesException;
+use Override;
 use Sg\DatatablesBundle\Datatable\Filter\TextFilter;
 use Sg\DatatablesBundle\Datatable\Helper;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -18,9 +22,11 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function call_user_func;
 use function count;
 use function in_array;
+use function is_array;
 use function is_callable;
 
 /**
@@ -42,16 +48,9 @@ class LinkColumn extends AbstractColumn
     /**
      * The route params.
      *
-     * @var array|Closure
+     * @var array<string, mixed>|Closure
      */
     protected $routeParams;
-
-    /**
-     * The text rendered if data is null.
-     *
-     * @var string
-     */
-    protected $empty_value;
 
     /**
      * The text displayed for each item in the link.
@@ -76,6 +75,8 @@ class LinkColumn extends AbstractColumn
 
     /**
      * Boolean to indicate if it's an email link.
+     *
+     * @var bool
      */
     protected $email;
 
@@ -91,9 +92,10 @@ class LinkColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $path = Helper::getDataPropertyPath($this->data);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
             if ($this->getEmail()) {
@@ -142,10 +144,10 @@ class LinkColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
-        $value   = null;
-        $path    = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
         $content = '';
 
         if ($this->accessor->isReadable($row, $path)) {
@@ -156,9 +158,9 @@ class LinkColumn extends AbstractColumn
                 //     => $path = [comments]
                 //     => $value = [createdBy][username]
 
-                if (count($entries) > 0) {
-                    foreach ($entries as $key => $entry) {
-                        $currentPath = $path . '[' . $key . ']' . $value;
+                if (is_array($entries) && count($entries) > 0) {
+                    foreach (array_keys($entries) as $key) {
+                        $currentPath = $path . '[' . $key . ']' . ($value ?? '');
 
                         $content = $this->renderTemplate($this->accessor->getValue($row, $currentPath));
 
@@ -171,10 +173,12 @@ class LinkColumn extends AbstractColumn
                     $entries = array_values(array_filter($entries, $this->getFilterFunction()));
                 }
 
-                if (count($entries) > 0) {
-                    for ($i = 0; $i < count($entries); ++$i) {
+                if (is_array($entries) && count($entries) > 0) {
+                    foreach ($entries as $entryIndex => $entryValue) {
+                        $currentPath = $path . '[' . $entryIndex . ']' . ($value ?? '');
+
                         if (is_callable($this->routeParams)) {
-                            $renderRouteParams = call_user_func($this->routeParams, $entries[$i]);
+                            $renderRouteParams = call_user_func($this->routeParams, $entryValue);
                         } else {
                             $renderRouteParams = $this->routeParams;
                         }
@@ -184,14 +188,14 @@ class LinkColumn extends AbstractColumn
                         $content .= '">';
 
                         if (is_callable($this->text)) {
-                            $content .= call_user_func($this->text, $entries[$i]);
+                            $content .= call_user_func($this->text, $entryValue);
                         } else {
-                            $content .= $this->text;
+                            $content .= $this->accessor->getValue($row, $currentPath);
                         }
 
                         $content .= '</a>';
 
-                        if ($i < count($entries) - 1) {
+                        if ($entryIndex < count($entries) - 1) {
                             $content .= $this->separator;
                         }
                     }
@@ -209,6 +213,7 @@ class LinkColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/link.html.twig';
@@ -217,6 +222,7 @@ class LinkColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnType()
     {
         return parent::ACTION_COLUMN;
@@ -228,7 +234,10 @@ class LinkColumn extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -246,11 +255,11 @@ class LinkColumn extends AbstractColumn
 
         $resolver->setAllowedTypes('filter', 'array');
         $resolver->setAllowedTypes('route', 'string');
-        $resolver->setAllowedTypes('route_params', ['array', 'Closure']);
+        $resolver->setAllowedTypes('route_params', ['array', Closure::class]);
         $resolver->setAllowedTypes('empty_value', ['string']);
-        $resolver->setAllowedTypes('text', ['Closure', 'null']);
+        $resolver->setAllowedTypes('text', [Closure::class, 'null']);
         $resolver->setAllowedTypes('separator', ['string']);
-        $resolver->setAllowedTypes('filterFunction', ['null', 'Closure']);
+        $resolver->setAllowedTypes('filterFunction', ['null', Closure::class]);
         $resolver->setAllowedTypes('email', ['bool']);
 
         return $this;
@@ -259,7 +268,7 @@ class LinkColumn extends AbstractColumn
     /**
      * @return string
      */
-    public function getRoute()
+    public function getRoute(): string
     {
         return $this->route;
     }
@@ -269,7 +278,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setRoute($route)
+    public function setRoute($route): self
     {
         $this->route = $route;
 
@@ -279,7 +288,7 @@ class LinkColumn extends AbstractColumn
     /**
      * Get route params.
      *
-     * @return array|Closure
+     * @return array<string, mixed>|Closure
      */
     public function getRouteParams()
     {
@@ -289,11 +298,11 @@ class LinkColumn extends AbstractColumn
     /**
      * Set route params.
      *
-     * @param array|Closure $routeParams
+     * @param array<string, mixed>|Closure $routeParams
      *
      * @return $this
      */
-    public function setRouteParams($routeParams)
+    public function setRouteParams($routeParams): self
     {
         $this->routeParams = $routeParams;
 
@@ -305,7 +314,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return string
      */
-    public function getEmptyValue()
+    public function getEmptyValue(): string
     {
         return $this->emptyValue;
     }
@@ -313,11 +322,11 @@ class LinkColumn extends AbstractColumn
     /**
      * Set empty value.
      *
-     * @param array|Closure $emptyValue
+     * @param string $emptyValue
      *
      * @return $this
      */
-    public function setEmptyValue($emptyValue)
+    public function setEmptyValue($emptyValue): self
     {
         $this->emptyValue = $emptyValue;
 
@@ -327,7 +336,7 @@ class LinkColumn extends AbstractColumn
     /**
      * @return Closure|null
      */
-    public function getText()
+    public function getText(): ?callable
     {
         return $this->text;
     }
@@ -337,7 +346,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setText($text)
+    public function setText($text): self
     {
         $this->text = $text;
 
@@ -347,7 +356,7 @@ class LinkColumn extends AbstractColumn
     /**
      * @return string
      */
-    public function getSeparator()
+    public function getSeparator(): string
     {
         return $this->separator;
     }
@@ -357,7 +366,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setSeparator($separator)
+    public function setSeparator($separator): self
     {
         $this->separator = $separator;
 
@@ -369,7 +378,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return Closure|null
      */
-    public function getFilterFunction()
+    public function getFilterFunction(): ?callable
     {
         return $this->filterFunction;
     }
@@ -377,11 +386,11 @@ class LinkColumn extends AbstractColumn
     /**
      * Set filter function.
      *
-     * @param string $filterFunction
+     * @param Closure|null $filterFunction
      *
      * @return $this
      */
-    public function setFilterFunction($filterFunction)
+    public function setFilterFunction($filterFunction): self
     {
         $this->filterFunction = $filterFunction;
 
@@ -393,7 +402,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return bool
      */
-    public function getEmail()
+    public function getEmail(): bool
     {
         return $this->email;
     }
@@ -405,7 +414,7 @@ class LinkColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setEmail($email)
+    public function setEmail($email): self
     {
         $this->email = $email;
 
@@ -426,7 +435,7 @@ class LinkColumn extends AbstractColumn
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    private function renderTemplate($data)
+    private function renderTemplate($data): string
     {
         return $this->twig->render(
             $this->getCellContentTemplate(),

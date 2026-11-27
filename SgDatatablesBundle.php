@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -16,6 +17,6 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 /**
  * Class SgDatatablesBundle
  */
-class SgDatatablesBundle extends Bundle
+final class SgDatatablesBundle extends Bundle
 {
 }

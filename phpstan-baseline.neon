@@ -1,0 +1,967 @@
+parameters:
+	ignoreErrors:
+		-
+			rawMessage: Use explicit return value over magic &reference
+			identifier: symplify.noReference
+			count: 4
+			path: Datatable/Column/ColumnInterface.php
+
+		-
+			rawMessage: Use explicit return value over magic &reference
+			identifier: symplify.noReference
+			count: 2
+			path: Datatable/Filter/AbstractFilter.php
+
+		-
+			rawMessage: Use explicit return value over magic &reference
+			identifier: symplify.noReference
+			count: 1
+			path: Datatable/Filter/FilterInterface.php
+
+		-
+			rawMessage: Property Sg\DatatablesBundle\Datatable\AbstractDatatable::$authorizationChecker is never read
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: Property Sg\DatatablesBundle\Datatable\AbstractDatatable::$router is never read
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: Property Sg\DatatablesBundle\Datatable\AbstractDatatable::$securityToken is never read
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: Property Sg\DatatablesBundle\Datatable\AbstractDatatable::$translator is never read
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: Property Sg\DatatablesBundle\Datatable\AbstractDatatable::$twig is never read
+			identifier: shipmonk.deadProperty.neverRead
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_CELL_BORDERS
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_COMPACT
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_HOVER
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_NO_CLASSES
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_ORDER_COLUMN
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_ROW_BORDERS
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BASE_STYLE_STRIPE
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BOOTSTRAP_3_STYLE
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::BOOTSTRAP_4_STYLE
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::FIRST_LAST_NUMBERS_PAGINATION
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::FOUNDATION_STYLE
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::FULL_NUMBERS_PAGINATION
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::FULL_PAGINATION
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::JQUERY_UI_STYLE
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::MATERIAL_DESIGN
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::NUMBERS_PAGINATION
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::SEMANTIC_UI_STYLE
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::SIMPLE_NUMBERS_PAGINATION
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::SIMPLE_PAGINATION
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+
+		-
+			rawMessage: Unused Sg\DatatablesBundle\Datatable\Style::UI_KIT
+			identifier: shipmonk.deadConstant
+			count: 1
+			path: Datatable/Style.php
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Action\Action is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Action/Action.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Action\MultiselectAction is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Action/MultiselectAction.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Ajax is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Ajax.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\ActionColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/ActionColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\ArrayColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/ArrayColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\AttributeColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/AttributeColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\BooleanColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/BooleanColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\Column is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/Column.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\ColumnBuilder is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\DateTimeColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/DateTimeColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\ImageColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/ImageColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\LinkColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/LinkColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\MultiselectColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/MultiselectColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\NumberColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/NumberColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Column\VirtualColumn is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Column/VirtualColumn.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Editable\CombodateEditable is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Editable/CombodateEditable.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Editable\SelectEditable is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Editable/SelectEditable.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Editable\TextEditable is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Editable/TextEditable.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Editable\TextareaEditable is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Editable/TextareaEditable.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Features is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Features.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Filter\DateRangeFilter is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Filter/DateRangeFilter.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Filter\NumberFilter is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Filter/NumberFilter.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Filter\Select2Filter is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Filter/Select2Filter.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Filter\SelectFilter is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Filter/SelectFilter.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Filter\TextFilter is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Filter/TextFilter.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Options is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Options.php
+
+		-
+			rawMessage: Class Sg\DatatablesBundle\Datatable\Style is neither abstract nor final.
+			identifier: ergebnis.final
+			count: 1
+			path: Datatable/Style.php
+		-
+			rawMessage: ''': Ajax'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Callbacks'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Column\ColumnBuilder'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Doctrine\ORM\EntityManagerInterface'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Events'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Extensions'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Features'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Language'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': Options'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Column/AbstractColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Column/ActionColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Column/AttributeColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Column/BooleanColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Column/Column.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Column/DateTimeColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Column/ImageColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Column/LinkColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 3
+			path: Datatable/Column/MultiselectColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Column/VirtualColumn.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Editable/AbstractEditable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Editable/CombodateEditable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Editable/SelectEditable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Editable/TextEditable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Editable/TextareaEditable.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Filter/DateRangeFilter.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Filter/NumberFilter.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Filter/Select2Filter.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Filter/SelectFilter.php
+
+		-
+			rawMessage: ''': Doctrine\ORM\Query\Expr\Composite'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 1
+			path: Datatable/Filter/TextFilter.php
+
+		-
+			rawMessage: ''': string'' can be declared as return type hint'
+			identifier: method.returnTypeMissing
+			count: 2
+			path: Datatable/Filter/TextFilter.php
+
+		-
+			rawMessage: 'Parameter #1 $className of method Doctrine\ORM\EntityManagerInterface::getClassMetadata() expects class-string<object>, string given.'
+			identifier: argument.type
+			count: 1
+			path: Controller/DatatableController.php
+
+		-
+			rawMessage: 'Parameter #1 $className of method Doctrine\ORM\EntityManagerInterface::getRepository() expects class-string<object>, string given.'
+			identifier: argument.type
+			count: 1
+			path: Controller/DatatableController.php
+
+		-
+			rawMessage: 'Parameter #1 $entityClassName of method Sg\DatatablesBundle\Controller\DatatableController::assertFieldIsEditable() expects string, bool|float|int|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Controller/DatatableController.php
+
+		-
+			rawMessage: 'Parameter #1 $entityClassName of method Sg\DatatablesBundle\Controller\DatatableController::getEntityByPk() expects string, bool|float|int|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Controller/DatatableController.php
+
+		-
+			rawMessage: 'Parameter #1 $originalTypeOfField of method Sg\DatatablesBundle\Controller\DatatableController::normalizeValue() expects string, bool|float|int|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Controller/DatatableController.php
+
+		-
+			rawMessage: 'Parameter #2 $token of method Symfony\Bundle\FrameworkBundle\Controller\AbstractController::isCsrfTokenValid() expects string|null, bool|float|int|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Controller/DatatableController.php
+
+		-
+			rawMessage: 'Parameter #1 $className of method Doctrine\ORM\EntityManagerInterface::getClassMetadata() expects class-string<object>, string given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/AbstractDatatable.php
+
+		-
+			rawMessage: 'Parameter #1 $array of method Sg\DatatablesBundle\Datatable\Column\ArrayColumn::arrayToString() expects array<mixed>, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ArrayColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\AttributeColumn::renderTemplate() expects string|null, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/AttributeColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/AttributeColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\BooleanColumn::renderTemplate() expects string|null, mixed given.'
+			identifier: argument.type
+			count: 4
+			path: Datatable/Column/BooleanColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/BooleanColumn.php
+
+		-
+			rawMessage: 'Parameter #2 $primaryKey of method Sg\DatatablesBundle\Datatable\Column\BooleanColumn::renderTemplate() expects int|string|null, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/BooleanColumn.php
+
+		-
+			rawMessage: 'Parameter #3 $value of static method Sg\DatatablesBundle\Datatable\Helper::getPropertyPathObjectNotation() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/BooleanColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\Column::renderTemplate() expects string|null, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/Column.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/Column.php
+
+		-
+			rawMessage: 'Parameter #2 $primaryKey of method Sg\DatatablesBundle\Datatable\Column\Column::renderTemplate() expects int|string|null, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/Column.php
+
+		-
+			rawMessage: 'Parameter #3 $value of static method Sg\DatatablesBundle\Datatable\Helper::getPropertyPathObjectNotation() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/Column.php
+
+		-
+			rawMessage: 'Parameter #1 $array of function array_unique expects an array of values castable to string, array<string, Sg\DatatablesBundle\Datatable\Column\AbstractColumn> given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $className of method Doctrine\Persistence\Mapping\AbstractClassMetadataFactory<Doctrine\ORM\Mapping\ClassMetadata>::getMetadataFor() expects class-string, string given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\AbstractColumn::setData() expects string|null, int<0, max> given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $dql of method Sg\DatatablesBundle\Datatable\Column\ColumnBuilder::handleDqlProperties() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $dql of method Sg\DatatablesBundle\Datatable\Column\ColumnBuilder::setTypeProperties() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $entityName of method Sg\DatatablesBundle\Datatable\Column\ColumnBuilder::getMetadata() expects string, class-string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ColumnBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\DateTimeColumn::renderTemplate() expects string|null, mixed given.'
+			identifier: argument.type
+			count: 4
+			path: Datatable/Column/DateTimeColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/DateTimeColumn.php
+
+		-
+			rawMessage: 'Parameter #2 $primaryKey of method Sg\DatatablesBundle\Datatable\Column\DateTimeColumn::renderTemplate() expects int|string|null, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/DateTimeColumn.php
+
+		-
+			rawMessage: 'Parameter #3 $value of static method Sg\DatatablesBundle\Datatable\Helper::getPropertyPathObjectNotation() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/DateTimeColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\ImageColumn::renderImageTemplate() expects string, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/ImageColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\ImageColumn::renderImageTemplate() expects string, null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/ImageColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/ImageColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $array of function array_filter expects array, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/LinkColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\LinkColumn::renderTemplate() expects string|null, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/LinkColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/LinkColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of method Sg\DatatablesBundle\Datatable\Column\NumberColumn::renderTemplate() expects float|string|null, mixed given.'
+			identifier: argument.type
+			count: 4
+			path: Datatable/Column/NumberColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $data of static method Sg\DatatablesBundle\Datatable\Helper::getDataPropertyPath() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/NumberColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $num of method NumberFormatter::format() expects float|int, float|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/NumberColumn.php
+
+		-
+			rawMessage: 'Parameter #2 $primaryKey of method Sg\DatatablesBundle\Datatable\Column\NumberColumn::renderTemplate() expects int|string|null, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Column/NumberColumn.php
+
+		-
+			rawMessage: 'Parameter #3 $value of static method Sg\DatatablesBundle\Datatable\Helper::getPropertyPathObjectNotation() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Datatable/Column/NumberColumn.php
+
+		-
+			rawMessage: 'Parameter #1 $array of method Sg\DatatablesBundle\Datatable\Extension\Responsive::validateArrayForTemplateAndOther() expects array<string, mixed>, array<mixed, mixed> given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Extension/Responsive.php
+
+		-
+			rawMessage: 'Parameter #3 $subject of function str_replace expects array<string>|string, string|false given.'
+			identifier: argument.type
+			count: 2
+			path: Datatable/Helper.php
+
+		-
+			rawMessage: 'Parameter #2 $array of function array_key_exists expects array, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableFormatter.php
+
+		-
+			rawMessage: 'Parameter #1 $className of method Doctrine\Persistence\Mapping\AbstractClassMetadataFactory<Doctrine\ORM\Mapping\ClassMetadata>::getMetadataFor() expects class-string, string given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $columnTableName of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::addSelectColumn() expects string, array<int|string, mixed>|string given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $columnTableName of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::addSelectColumn() expects string, null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $entityName of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::getMetadata() expects string, class-string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $lifetime of method Doctrine\ORM\AbstractQuery<null,mixed>::enableResultCache() expects int|null, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $orExpr of method Sg\DatatablesBundle\Datatable\Filter\AbstractFilter::addOrExpression() expects Doctrine\ORM\Query\Expr\Orx, Doctrine\ORM\Query\Expr\Composite given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #1 $value of function count expects array|Countable, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #2 $array of function array_key_exists expects array, mixed given.'
+			identifier: argument.type
+			count: 2
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #2 $columnTableName of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::addOrderColumn() expects string, null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #2 $columnTableName of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::addSearchColumn() expects string, null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #2 $data of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::addSelectColumn() expects string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #2 $order of method Doctrine\ORM\QueryBuilder::addOrderBy() expects SortDirection|string|null, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #2 $string of function explode expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #3 $data of method Sg\DatatablesBundle\Response\DatatableQueryBuilder::addSearchColumn() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #3 $subject of function preg_replace expects array<float|int|string>|string, string|null given.'
+			identifier: argument.type
+			count: 2
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #3 $subject of function str_replace expects array<string>|string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #4 $searchValue of method Sg\DatatablesBundle\Datatable\Filter\FilterInterface::addAndExpression() expects string, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #5 $searchTypeOfField of method Sg\DatatablesBundle\Datatable\Filter\FilterInterface::addAndExpression() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #5 $searchValue of method Sg\DatatablesBundle\Datatable\Filter\AbstractFilter::addOrExpression() expects string, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: 'Parameter #6 $searchTypeOfField of method Sg\DatatablesBundle\Datatable\Filter\AbstractFilter::addOrExpression() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+
+		-
+			rawMessage: Cannot access offset 'column' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: Cannot access offset 'dir' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: Cannot access offset 'orderable' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: Cannot access offset 'search' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: Cannot access offset 'value' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: Cannot access offset mixed on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: Response/DatatableQueryBuilder.php
+
+		-
+			rawMessage: Binary operation "." between non-falsy-string and mixed results in an error.
+			identifier: binaryOp.invalid
+			count: 1
+			path: Datatable/Action/MultiselectAction.php
+
+		-
+			rawMessage: Binary operation "." between non-falsy-string and mixed results in an error.
+			identifier: binaryOp.invalid
+			count: 1
+			path: Datatable/Column/ActionColumn.php
+
+		-
+			rawMessage: Binary operation "." between mixed and '<br/>' results in an error.
+			identifier: binaryOp.invalid
+			count: 1
+			path: Datatable/Column/ArrayColumn.php
+
+		-
+			rawMessage: Binary operation "." between non-falsy-string and mixed results in an error.
+			identifier: binaryOp.invalid
+			count: 2
+			path: Datatable/Column/MultiselectColumn.php
+
+		-
+			rawMessage: Binary operation "." between 'sg-datatables-' and mixed results in an error.
+			identifier: binaryOp.invalid
+			count: 1
+			path: Twig/DatatableTwigExtension.php
+
+		-
+			rawMessage: 'Class attribute should be written with ::class notation, string found.'
+			identifier: stringToClassNotation
+			count: 1
+			path: Tests/Datatables/PostDatatable.php
+
+		-
+			rawMessage: 'Class Attribute should be written with ::class notation, string found.'
+			identifier: stringToClassNotation
+			count: 1
+			path: Tests/Datatables/PostDatatable.php
+

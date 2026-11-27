@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,17 +12,19 @@
 
 namespace Sg\DatatablesBundle\Datatable\Extension;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function array_keys;
 use function in_array;
 use function is_array;
 
 /**
  * Class Responsive
  */
-class Responsive
+final class Responsive
 {
     use OptionsTrait;
 
@@ -33,12 +36,13 @@ class Responsive
      * Responsive details options.
      * Required option.
      *
-     * @var array|bool
+     * @var array<string, mixed>|bool
      */
     protected $details;
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -52,7 +56,7 @@ class Responsive
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setRequired('details');
 
@@ -66,7 +70,7 @@ class Responsive
     //-------------------------------------------------
 
     /**
-     * @return array|bool
+     * @return array<string, mixed>|bool
      */
     public function getDetails()
     {
@@ -74,16 +78,16 @@ class Responsive
     }
 
     /**
-     * @param array|bool $details
+     * @param array<string, mixed>|bool $details
      *
      * @return $this
      * @throws Exception
      *
      */
-    public function setDetails($details)
+    public function setDetails($details): self
     {
         if (is_array($details)) {
-            foreach ($details as $key => $value) {
+            foreach (array_keys($details) as $key) {
                 if (in_array($key, ['type', 'target', 'renderer', 'display'], true) === false) {
                     throw new Exception("Responsive::setDetails(): $key is not an valid option.");
                 }

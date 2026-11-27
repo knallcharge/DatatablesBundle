@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,7 +12,9 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -40,7 +43,10 @@ class VirtualColumn extends Column
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -59,7 +65,7 @@ class VirtualColumn extends Column
         $resolver->setAllowedTypes('order_column', ['null', 'string', 'array']);
         $resolver->setAllowedTypes('search_column', ['null', 'string', 'array']);
 
-        $resolver->setNormalizer('orderable', function (Options $options, $value) {
+        $resolver->setNormalizer('orderable', static function (Options $options, bool $value) {
             if ($options['order_column'] === null && $value === true) {
                 throw new Exception('VirtualColumn::configureOptions(): For the orderable option, order_column should not be null.');
             }
@@ -67,7 +73,7 @@ class VirtualColumn extends Column
             return $value;
         });
 
-        $resolver->setNormalizer('searchable', function (Options $options, $value) {
+        $resolver->setNormalizer('searchable', static function (Options $options, bool $value) {
             if ($options['search_column'] === null && $value === true) {
                 throw new Exception('VirtualColumn::configureOptions(): For the searchable option, search_column should not be null.');
             }
@@ -85,6 +91,7 @@ class VirtualColumn extends Column
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function isSelectColumn()
     {
         return false;
@@ -93,6 +100,7 @@ class VirtualColumn extends Column
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnType()
     {
         return parent::VIRTUAL_COLUMN;
@@ -105,7 +113,7 @@ class VirtualColumn extends Column
     /**
      * @return string|null
      */
-    public function getOrderColumn()
+    public function getOrderColumn(): ?string
     {
         return $this->orderColumn;
     }
@@ -115,7 +123,7 @@ class VirtualColumn extends Column
      *
      * @return $this
      */
-    public function setOrderColumn($orderColumn)
+    public function setOrderColumn($orderColumn): self
     {
         $this->orderColumn = $orderColumn;
 
@@ -125,7 +133,7 @@ class VirtualColumn extends Column
     /**
      * @return string|null
      */
-    public function getSearchColumn()
+    public function getSearchColumn(): ?string
     {
         return $this->searchColumn;
     }
@@ -135,7 +143,7 @@ class VirtualColumn extends Column
      *
      * @return $this
      */
-    public function setSearchColumn($searchColumn)
+    public function setSearchColumn($searchColumn): self
     {
         $this->searchColumn = $searchColumn;
 

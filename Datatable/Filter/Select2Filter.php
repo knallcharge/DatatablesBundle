@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +13,7 @@
 namespace Sg\DatatablesBundle\Datatable\Filter;
 
 use Exception;
+use Override;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -26,6 +28,7 @@ class Select2Filter extends SelectFilter
      *
      * @var string|null
      */
+    #[Override]
     protected $placeholder;
 
     /**
@@ -83,6 +86,7 @@ class Select2Filter extends SelectFilter
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getTemplate()
     {
         return '@SgDatatables/filter/select2.html.twig';
@@ -95,6 +99,7 @@ class Select2Filter extends SelectFilter
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -117,7 +122,7 @@ class Select2Filter extends SelectFilter
         $resolver->setAllowedTypes('delay', 'int');
         $resolver->setAllowedTypes('cache', 'bool');
 
-        $resolver->setNormalizer('allow_clear', function (Options $options, $value) {
+        $resolver->setNormalizer('allow_clear', static function (Options $options, ?bool $value) {
             if ($options['placeholder'] === null && $value === true) {
                 throw new Exception('Select2Filter::configureOptions(): The allow_clear option will only work if a placeholder is set.');
             }
@@ -135,7 +140,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return string|null
      */
-    public function getPlaceholder()
+    public function getPlaceholder(): ?string
     {
         return $this->placeholder;
     }
@@ -143,7 +148,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return bool|null
      */
-    public function getAllowClear()
+    public function getAllowClear(): ?bool
     {
         return $this->allowClear;
     }
@@ -153,7 +158,7 @@ class Select2Filter extends SelectFilter
      *
      * @return $this
      */
-    public function setAllowClear($allowClear)
+    public function setAllowClear($allowClear): self
     {
         $this->allowClear = $allowClear;
 
@@ -163,7 +168,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return bool|null
      */
-    public function getTags()
+    public function getTags(): ?bool
     {
         return $this->tags;
     }
@@ -173,7 +178,7 @@ class Select2Filter extends SelectFilter
      *
      * @return $this
      */
-    public function setTags($tags)
+    public function setTags($tags): self
     {
         $this->tags = $tags;
 
@@ -183,7 +188,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return string|null
      */
-    public function getLanguage()
+    public function getLanguage(): ?string
     {
         return $this->language;
     }
@@ -193,7 +198,7 @@ class Select2Filter extends SelectFilter
      *
      * @return $this
      */
-    public function setLanguage($language)
+    public function setLanguage($language): self
     {
         $this->language = $language;
 
@@ -203,7 +208,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return string|null
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         return $this->url;
     }
@@ -213,7 +218,7 @@ class Select2Filter extends SelectFilter
      *
      * @return $this
      */
-    public function setUrl($url)
+    public function setUrl($url): self
     {
         $this->url = $url;
 
@@ -223,7 +228,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return int
      */
-    public function getDelay()
+    public function getDelay(): int
     {
         return $this->delay;
     }
@@ -233,7 +238,7 @@ class Select2Filter extends SelectFilter
      *
      * @return $this
      */
-    public function setDelay($delay)
+    public function setDelay($delay): self
     {
         $this->delay = $delay;
 
@@ -243,7 +248,7 @@ class Select2Filter extends SelectFilter
     /**
      * @return bool
      */
-    public function isCache()
+    public function isCache(): bool
     {
         return $this->cache;
     }
@@ -253,7 +258,7 @@ class Select2Filter extends SelectFilter
      *
      * @return $this
      */
-    public function setCache($cache)
+    public function setCache($cache): self
     {
         $this->cache = $cache;
 

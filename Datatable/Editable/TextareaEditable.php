@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Editable;
 
+use Override;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -32,6 +34,7 @@ class TextareaEditable extends AbstractEditable
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getType()
     {
         return 'textarea';
@@ -44,6 +47,7 @@ class TextareaEditable extends AbstractEditable
     /**
      * @return $this
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -64,7 +68,7 @@ class TextareaEditable extends AbstractEditable
     /**
      * @return int
      */
-    public function getRows()
+    public function getRows(): int
     {
         return $this->rows;
     }
@@ -74,7 +78,7 @@ class TextareaEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setRows($rows)
+    public function setRows($rows): self
     {
         $this->rows = $rows;
 

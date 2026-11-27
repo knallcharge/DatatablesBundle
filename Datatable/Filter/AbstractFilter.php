@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Filter;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\Query\Expr\Composite;
 use Doctrine\ORM\Query\Expr\Orx;
@@ -83,7 +85,7 @@ abstract class AbstractFilter implements FilterInterface
     protected $placeholderText;
 
     /**
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct()
     {
@@ -129,7 +131,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return string
      */
-    public function getSearchType()
+    public function getSearchType(): string
     {
         return $this->searchType;
     }
@@ -139,7 +141,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setSearchType($searchType)
+    public function setSearchType($searchType): self
     {
         $this->searchType = $searchType;
 
@@ -149,7 +151,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return string|null
      */
-    public function getSearchColumn()
+    public function getSearchColumn(): ?string
     {
         return $this->searchColumn;
     }
@@ -159,7 +161,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setSearchColumn($searchColumn)
+    public function setSearchColumn($searchColumn): self
     {
         $this->searchColumn = $searchColumn;
 
@@ -169,7 +171,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return string|null
      */
-    public function getInitialSearch()
+    public function getInitialSearch(): ?string
     {
         return $this->initialSearch;
     }
@@ -179,7 +181,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setInitialSearch($initialSearch)
+    public function setInitialSearch($initialSearch): self
     {
         $this->initialSearch = $initialSearch;
 
@@ -189,7 +191,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return string|null
      */
-    public function getClasses()
+    public function getClasses(): ?string
     {
         return $this->classes;
     }
@@ -199,7 +201,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setClasses($classes)
+    public function setClasses($classes): self
     {
         $this->classes = $classes;
 
@@ -209,7 +211,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return bool
      */
-    public function isCancelButton()
+    public function isCancelButton(): bool
     {
         return $this->cancelButton;
     }
@@ -219,7 +221,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setCancelButton($cancelButton)
+    public function setCancelButton($cancelButton): self
     {
         $this->cancelButton = $cancelButton;
 
@@ -229,7 +231,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return bool
      */
-    public function isPlaceholder()
+    public function isPlaceholder(): bool
     {
         return $this->placeholder;
     }
@@ -239,7 +241,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setPlaceholder($placeholder)
+    public function setPlaceholder($placeholder): self
     {
         $this->placeholder = $placeholder;
 
@@ -249,7 +251,7 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * @return string|null
      */
-    public function getPlaceholderText()
+    public function getPlaceholderText(): ?string
     {
         return $this->placeholderText;
     }
@@ -259,7 +261,7 @@ abstract class AbstractFilter implements FilterInterface
      *
      * @return $this
      */
-    public function setPlaceholderText($placeholderText)
+    public function setPlaceholderText($placeholderText): self
     {
         $this->placeholderText = $placeholderText;
 
@@ -273,14 +275,17 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * Add an or condition.
      *
-     * @param string $searchType
-     * @param string $searchField
-     * @param string $searchTypeOfField
-     * @param int    $parameterCounter
+     * @param Orx          $orExpr
+     * @param QueryBuilder $qb
+     * @param string       $searchType
+     * @param string       $searchField
+     * @param string       $searchValue
+     * @param string       $searchTypeOfField
+     * @param int          $parameterCounter
      *
      * @return Composite
      */
-    public function addOrExpression(Orx $orExpr, QueryBuilder $qb, $searchType, $searchField, $searchValue, $searchTypeOfField, &$parameterCounter)
+    public function addOrExpression(Orx $orExpr, QueryBuilder $qb, $searchType, $searchField, $searchValue, $searchTypeOfField, &$parameterCounter): Composite
     {
         return $this->getExpression($orExpr, $qb, $searchType, $searchField, $searchValue, $searchTypeOfField, $parameterCounter);
     }
@@ -288,14 +293,19 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * Get an expression.
      *
-     * @param string $searchType
-     * @param string $searchField
-     * @param string $searchTypeOfField
-     * @param int    $parameterCounter
+     * @template T of Composite
      *
-     * @return Composite
+     * @param T            $expr
+     * @param QueryBuilder $qb
+     * @param string       $searchType
+     * @param string       $searchField
+     * @param              $searchValue
+     * @param string       $searchTypeOfField
+     * @param int          $parameterCounter
+     *
+     * @return T
      */
-    protected function getExpression(Composite $expr, QueryBuilder $qb, $searchType, $searchField, $searchValue, $searchTypeOfField, &$parameterCounter)
+    protected function getExpression(Composite $expr, QueryBuilder $qb, $searchType, $searchField, $searchValue, $searchTypeOfField, &$parameterCounter): Composite
     {
         // Prevent doctrine issue with "?0" (https://github.com/doctrine/doctrine2/issues/6699)
         ++$parameterCounter;
@@ -434,19 +444,23 @@ abstract class AbstractFilter implements FilterInterface
     /**
      * Get a betweenAndExpression.
      *
-     * @param string $searchField
-     * @param int    $parameterCounter
+     * @param Andx         $andExpr
+     * @param QueryBuilder $qb
+     * @param string       $searchField
+     * @param string       $from
+     * @param string       $toValue
+     * @param int          $parameterCounter
      *
      * @return Andx
      */
-    protected function getBetweenAndExpression(Andx $andExpr, QueryBuilder $qb, $searchField, $from, $to, $parameterCounter)
+    protected function getBetweenAndExpression(Andx $andExpr, QueryBuilder $qb, $searchField, $from, $toValue, $parameterCounter): Andx
     {
         ++$parameterCounter;
 
-        $k = $parameterCounter + 1;
-        $andExpr->add($qb->expr()->between($searchField, '?' . $parameterCounter, '?' . $k));
+        $secondParameterCounter = $parameterCounter + 1;
+        $andExpr->add($qb->expr()->between($searchField, '?' . $parameterCounter, '?' . $secondParameterCounter));
         $qb->setParameter($parameterCounter, $from);
-        $qb->setParameter($k, $to);
+        $qb->setParameter($secondParameterCounter, $toValue);
 
         return $andExpr;
     }

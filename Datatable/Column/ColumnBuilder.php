@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -32,7 +33,7 @@ class ColumnBuilder
     /**
      * The class metadata.
      *
-     * @var ClassMetadata
+     * @var ClassMetadata<object>
      */
     private $metadata;
 
@@ -62,12 +63,12 @@ class ColumnBuilder
      *
      * @var EntityManagerInterface
      */
-    private $em;
+    private $entityManager;
 
     /**
      * The generated Columns.
      *
-     * @var array
+     * @var array<int, AbstractColumn>
      */
     private $columns;
 
@@ -75,14 +76,14 @@ class ColumnBuilder
      * This variable stores the array of column names as keys and column ids as values
      * in order to perform search column id by name.
      *
-     * @var array
+     * @var array<string, int>
      */
     private $columnNames;
 
     /**
      * Unique Columns.
      *
-     * @var array
+     * @var array<string, AbstractColumn>
      */
     private $uniqueColumns;
 
@@ -94,15 +95,16 @@ class ColumnBuilder
     private $entityClassName;
 
     /**
-     * @param string $datatableName
+     * @param ClassMetadata<object> $metadata
+     * @param string                $datatableName
      */
-    public function __construct(ClassMetadata $metadata, Environment $twig, RouterInterface $router, $datatableName, EntityManagerInterface $em)
+    public function __construct(ClassMetadata $metadata, Environment $twig, RouterInterface $router, $datatableName, EntityManagerInterface $entityManager)
     {
         $this->metadata      = $metadata;
         $this->twig          = $twig;
         $this->router        = $router;
         $this->datatableName = $datatableName;
-        $this->em            = $em;
+        $this->entityManager = $entityManager;
 
         $this->columns         = [];
         $this->columnNames     = [];
@@ -119,12 +121,13 @@ class ColumnBuilder
      *
      * @param string|null            $dql
      * @param ColumnInterface|string $class
+     * @param array<string, mixed>   $options
      *
      * @return $this
      * @throws Exception
      * @throws InvalidArgumentException
      */
-    public function add($dql, $class, array $options = [])
+    public function add($dql, $class, array $options = []): self
     {
         $column = Factory::create($class, ColumnInterface::class);
         $column->initOptions();
@@ -148,7 +151,7 @@ class ColumnBuilder
      *
      * @return $this
      */
-    public function remove($dql)
+    public function remove($dql): self
     {
         foreach ($this->columns as $column) {
             if ($column->getDql() === $dql) {
@@ -166,17 +169,17 @@ class ColumnBuilder
     //-------------------------------------------------
 
     /**
-     * @return array
+     * @return array<int, AbstractColumn>
      */
-    public function getColumns()
+    public function getColumns(): array
     {
         return $this->columns;
     }
 
     /**
-     * @return array
+     * @return array<string, int>
      */
-    public function getColumnNames()
+    public function getColumnNames(): array
     {
         return $this->columnNames;
     }
@@ -200,17 +203,16 @@ class ColumnBuilder
     /**
      * @param string $entityName
      *
-     * @return ClassMetadata
-     * @throws InvalidArgumentException
+     * @return ClassMetadata<object>
      * @throws ReflectionException
      * @throws Exception
      */
-    private function getMetadata($entityName)
+    private function getMetadata($entityName): ClassMetadata
     {
         try {
-            $metadata = $this->em->getMetadataFactory()->getMetadataFor($entityName);
-        } catch (MappingException) {
-            throw new Exception('DatatableQueryBuilder::getMetadata(): Given object ' . $entityName . ' is not a Doctrine Entity.');
+            $metadata = $this->entityManager->getMetadataFactory()->getMetadataFor($entityName);
+        } catch (MappingException $exception) {
+            throw new Exception('DatatableQueryBuilder::getMetadata(): Given object ' . $entityName . ' is not a Doctrine Entity.', previous: $exception);
         }
 
         return $metadata;
@@ -219,14 +221,14 @@ class ColumnBuilder
     /**
      * Get metadata from association.
      *
-     * @param string        $association
-     * @param ClassMetadata $metadata
+     * @param string                $association
+     * @param ClassMetadata<object> $metadata
      *
-     * @return ClassMetadata
+     * @return ClassMetadata<object>
+     *
      * @throws Exception
-     * @throws InvalidArgumentException
      */
-    private function getMetadataFromAssociation($association, ClassMetadata $metadata)
+    private function getMetadataFromAssociation($association, ClassMetadata $metadata): ClassMetadata
     {
         $targetClass = $metadata->getAssociationTargetClass($association);
 
@@ -234,9 +236,9 @@ class ColumnBuilder
     }
 
     /**
-     * @param ClassMetadata  $metadata
-     * @param AbstractColumn $column
-     * @param string         $field
+     * @param ClassMetadata<object> $metadata
+     * @param AbstractColumn        $column
+     * @param string                $field
      *
      * @return void
      */
@@ -252,9 +254,9 @@ class ColumnBuilder
     /**
      * Handle dql properties.
      *
-     * @param string         $dql
-     * @param array          $options
-     * @param AbstractColumn $column
+     * @param string               $dql
+     * @param array<string, mixed> $options
+     * @param AbstractColumn       $column
      *
      * @return void
      * @throws Exception
@@ -264,11 +266,11 @@ class ColumnBuilder
         // the Column 'data' property has normally the same value as 'dql'
         $column->setData($dql);
 
-        if (!isset($options['dql'])) {
+        if (array_key_exists('dql', $options) && $options['dql'] !== null) {
+            $column->setCustomDql(true);
+        } else {
             $column->setCustomDql(false);
             $column->setDql($dql);
-        } else {
-            $column->setCustomDql(true);
         }
     }
 
@@ -294,7 +296,7 @@ class ColumnBuilder
      * @param AbstractColumn $column
      *
      * @return void
-     * @throws Exception|InvalidArgumentException
+     * @throws Exception
      */
     private function setTypeProperties($dql, AbstractColumn $column): void
     {
@@ -325,7 +327,7 @@ class ColumnBuilder
     /**
      * Adds a Column.
      *
-     * @param string         $dql
+     * @param string|null    $dql
      * @param AbstractColumn $column
      *
      * @return void
@@ -333,9 +335,13 @@ class ColumnBuilder
     private function addColumn($dql, AbstractColumn $column): void
     {
         if ($column->callAddIfClosure() === true) {
-            $this->columns[]                 = $column;
-            $index                           = count($this->columns) - 1;
-            $this->columnNames[(string)$dql] = $index;
+            $this->columns[] = $column;
+            $index           = count($this->columns) - 1;
+
+            if ($dql !== null) {
+                $this->columnNames[$dql] = $index;
+            }
+
             $column->setIndex($index);
 
             // Use the Column-Index as data source for Columns with 'dql' === null
@@ -352,7 +358,7 @@ class ColumnBuilder
     /**
      * Removes a Column.
      *
-     * @param string         $dql
+     * @param string|null    $dql
      * @param AbstractColumn $column
      *
      * @return void
@@ -360,9 +366,9 @@ class ColumnBuilder
     private function removeColumn($dql, AbstractColumn $column): void
     {
         // Remove column from columns
-        foreach ($this->columns as $k => $c) {
-            if ($c === $column) {
-                unset($this->columns[$k]);
+        foreach ($this->columns as $index => $existingColumn) {
+            if ($existingColumn === $column) {
+                unset($this->columns[$index]);
                 $this->columns = array_values($this->columns);
 
                 break;
@@ -370,19 +376,25 @@ class ColumnBuilder
         }
 
         // Remove column from columnNames
-        if (array_key_exists($dql, $this->columnNames)) {
+        if ($dql !== null && array_key_exists($dql, $this->columnNames)) {
             unset($this->columnNames[$dql]);
         }
 
-        // Reindex columnNames
-        foreach ($this->columns as $k => $c) {
-            $this->columnNames[$c->getDql()] = $k;
+        // Reindex columnNames and the columns' own indices
+        foreach ($this->columns as $index => $existingColumn) {
+            $columnDql = $existingColumn->getDql();
+
+            if ($columnDql !== null) {
+                $this->columnNames[$columnDql] = $index;
+            }
+
+            $existingColumn->setIndex($index);
         }
 
         // Remove column from uniqueColumns
-        foreach ($this->uniqueColumns as $k => $c) {
-            if ($c === $column) {
-                unset($this->uniqueColumns[$k]);
+        foreach ($this->uniqueColumns as $index => $existingColumn) {
+            if ($existingColumn === $column) {
+                unset($this->uniqueColumns[$index]);
                 $this->uniqueColumns = array_values($this->uniqueColumns);
 
                 break;

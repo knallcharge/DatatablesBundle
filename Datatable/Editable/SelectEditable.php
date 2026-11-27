@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -13,7 +14,10 @@ namespace Sg\DatatablesBundle\Datatable\Editable;
 
 use Exception;
 use JsonException;
+use Override;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+
+use function count;
 
 /**
  * Class SelectEditable
@@ -24,7 +28,7 @@ class SelectEditable extends AbstractEditable
      * Source data for list.
      * Default: array().
      *
-     * @var array
+     * @var array<int|string, mixed>
      */
     protected $source;
 
@@ -35,6 +39,7 @@ class SelectEditable extends AbstractEditable
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getType()
     {
         return 'select';
@@ -47,6 +52,7 @@ class SelectEditable extends AbstractEditable
     /**
      * @return $this
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -63,7 +69,7 @@ class SelectEditable extends AbstractEditable
     //-------------------------------------------------
 
     /**
-     * @return array
+     * @return string
      * @throws JsonException
      */
     public function getSource()
@@ -72,13 +78,15 @@ class SelectEditable extends AbstractEditable
     }
 
     /**
+     * @param array<int|string, mixed> $source
+     *
      * @return $this
      * @throws Exception
      *
      */
-    public function setSource(array $source)
+    public function setSource(array $source): self
     {
-        if (empty($source)) {
+        if (count($source) === 0) {
             throw new Exception('SelectEditable::setSource(): The source array should contain at least one element.');
         }
 

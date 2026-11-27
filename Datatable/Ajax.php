@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,10 +12,12 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use JsonException;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use function in_array;
 use function is_array;
 
 /**
@@ -40,7 +43,7 @@ class Ajax
      * Send request as POST or GET.
      * Default: 'GET'.
      *
-     * @var string
+     * @var 'GET'|'POST'
      */
     protected $method;
 
@@ -48,7 +51,7 @@ class Ajax
      * Data to be sent.
      * Default: null.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $data;
 
@@ -63,7 +66,7 @@ class Ajax
     protected $pipeline;
 
     /**
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct()
     {
@@ -77,7 +80,7 @@ class Ajax
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'url'      => null,
@@ -103,7 +106,7 @@ class Ajax
     /**
      * @return string|null
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
         return $this->url;
     }
@@ -113,7 +116,7 @@ class Ajax
      *
      * @return $this
      */
-    public function setUrl($url)
+    public function setUrl($url): self
     {
         $this->url = $url;
 
@@ -121,9 +124,9 @@ class Ajax
     }
 
     /**
-     * @return string
+     * @return 'GET'|'POST'
      */
-    public function getMethod()
+    public function getMethod(): string
     {
         return $this->method;
     }
@@ -133,7 +136,7 @@ class Ajax
      *
      * @deprecated Use getMethod() instead
      */
-    public function getType()
+    public function getType(): string
     {
         return $this->getMethod();
     }
@@ -142,28 +145,34 @@ class Ajax
      * @param string $method
      *
      * @return $this
+     * @throws Exception
      */
-    public function setMethod($method)
+    public function setMethod($method): self
     {
+        if (!in_array($method, ['GET', 'POST'], true)) {
+            throw new Exception('Ajax::setMethod(): The method must be "GET" or "POST".');
+        }
+
         $this->method = $method;
 
         return $this;
     }
 
     /**
-     * @param $method
+     * @param string $method
      *
      * @return Ajax
      *
      * @deprecated Use setMethod() instead
+     * @throws Exception
      */
-    public function setType($method)
+    public function setType($method): self
     {
         return $this->setMethod($method);
     }
 
     /**
-     * @return array|null
+     * @return string|null
      * @throws JsonException
      */
     public function getData()
@@ -176,11 +185,11 @@ class Ajax
     }
 
     /**
-     * @param array|null $data
+     * @param array<string, mixed>|null $data
      *
      * @return $this
      */
-    public function setData($data)
+    public function setData($data): self
     {
         $this->data = $data;
 
@@ -190,7 +199,7 @@ class Ajax
     /**
      * @return int
      */
-    public function getPipeline()
+    public function getPipeline(): int
     {
         return $this->pipeline;
     }
@@ -200,7 +209,7 @@ class Ajax
      *
      * @return $this
      */
-    public function setPipeline($pipeline)
+    public function setPipeline($pipeline): self
     {
         $this->pipeline = $pipeline;
 

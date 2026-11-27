@@ -1,4 +1,5 @@
-<?php /** @noinspection DuplicatedCode */
+<?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -14,6 +15,7 @@ namespace Sg\DatatablesBundle\Datatable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use LogicException;
+use Override;
 use Sg\DatatablesBundle\Datatable\Column\ColumnBuilder;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
@@ -23,7 +25,9 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
-use function get_class;
+use function array_key_exists;
+use function get_debug_type;
+use function sprintf;
 
 /**
  * Class AbstractDatatable
@@ -147,13 +151,14 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * Used to generate unique names.
      *
-     * @var array
+     * @var array<string, int>
      */
     protected static $uniqueCounter = [];
 
     /**
+     * @param TranslatorInterface $translator
+     *
      * @throws LogicException
-     * @noinspection DuplicatedCode
      */
     public function __construct(
         AuthorizationCheckerInterface $authorizationChecker,
@@ -165,7 +170,7 @@ abstract class AbstractDatatable implements DatatableInterface
     ) {
         $this->validateName();
 
-        if (isset(self::$uniqueCounter[$this->getName()])) {
+        if (array_key_exists($this->getName(), self::$uniqueCounter)) {
             $this->uniqueId = ++self::$uniqueCounter[$this->getName()];
         } else {
             self::$uniqueCounter[$this->getName()] = 1;
@@ -181,7 +186,7 @@ abstract class AbstractDatatable implements DatatableInterface
                     'The $translator argument of %s must be an instance of %s, a %s was given.',
                     static::class,
                     TranslatorInterface::class,
-                    get_class($translator),
+                    get_debug_type($translator),
                 ),
             );
         }
@@ -211,6 +216,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getLineFormatter()
     {
         return null;
@@ -219,6 +225,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getColumnBuilder()
     {
         return $this->columnBuilder;
@@ -227,6 +234,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getAjax()
     {
         return $this->ajax;
@@ -235,6 +243,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getOptions()
     {
         return $this->options;
@@ -243,6 +252,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getFeatures()
     {
         return $this->features;
@@ -251,6 +261,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCallbacks()
     {
         return $this->callbacks;
@@ -259,6 +270,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getEvents()
     {
         return $this->events;
@@ -267,6 +279,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getExtensions()
     {
         return $this->extensions;
@@ -275,6 +288,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getLanguage()
     {
         return $this->language;
@@ -283,6 +297,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getEntityManager()
     {
         return $this->em;
@@ -290,7 +305,12 @@ abstract class AbstractDatatable implements DatatableInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<object> $entities
+     *
+     * @return array<int|string, mixed>
      */
+    #[Override]
     public function getOptionsArrayFromEntities($entities, $keyFrom = 'id', $valueFrom = 'name')
     {
         $options = [];
@@ -307,6 +327,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getUniqueId()
     {
         return $this->uniqueId;
@@ -315,6 +336,7 @@ abstract class AbstractDatatable implements DatatableInterface
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getUniqueName()
     {
         return $this->getName() . ($this->getUniqueId() > 1 ? '-' . $this->getUniqueId() : '');
@@ -329,7 +351,7 @@ abstract class AbstractDatatable implements DatatableInterface
      *
      * @throws LogicException
      */
-    private function validateName()
+    private function validateName(): void
     {
         $name = $this->getName();
         if (preg_match(self::NAME_REGEX, $name) !== 1) {

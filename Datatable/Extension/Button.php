@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Extension;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -20,7 +22,7 @@ use function is_array;
 /**
  * Class Button
  */
-class Button
+final class Button
 {
     use OptionsTrait;
 
@@ -31,14 +33,14 @@ class Button
     /**
      * Function describing the action to take on activation.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $action;
 
     /**
      * Ensure that any requirements have been satisfied before initialising a button.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $available;
 
@@ -52,7 +54,7 @@ class Button
     /**
      * Function that is called when the button is destroyed.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $destroy;
 
@@ -73,7 +75,7 @@ class Button
     /**
      * Button initialisation callback function.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $init;
 
@@ -119,12 +121,12 @@ class Button
     /**
      * Button options.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $buttonOptions;
 
     /**
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct()
     {
@@ -140,7 +142,7 @@ class Button
      *
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'action'         => null,
@@ -180,20 +182,20 @@ class Button
     //-------------------------------------------------
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getAction()
+    public function getAction(): ?array
     {
         return $this->action;
     }
 
     /**
-     * @param array|null $action
+     * @param array<string, mixed>|null $action
      *
      * @return $this
      * @throws Exception
      */
-    public function setAction($action)
+    public function setAction($action): self
     {
         if (is_array($action)) {
             $this->validateArrayForTemplateAndOther($action);
@@ -205,20 +207,20 @@ class Button
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getAvailable()
+    public function getAvailable(): ?array
     {
         return $this->available;
     }
 
     /**
-     * @param array|null $available
+     * @param array<string, mixed>|null $available
      *
      * @return $this
      * @throws Exception
      */
-    public function setAvailable($available)
+    public function setAvailable($available): self
     {
         if (is_array($available)) {
             $this->validateArrayForTemplateAndOther($available);
@@ -232,7 +234,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getClassName()
+    public function getClassName(): ?string
     {
         return $this->className;
     }
@@ -242,7 +244,7 @@ class Button
      *
      * @return $this
      */
-    public function setClassName($className)
+    public function setClassName($className): self
     {
         $this->className = $className;
 
@@ -250,20 +252,20 @@ class Button
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getDestroy()
+    public function getDestroy(): ?array
     {
         return $this->destroy;
     }
 
     /**
-     * @param array|null $destroy
+     * @param array<string, mixed>|null $destroy
      *
      * @return $this
      * @throws Exception
      */
-    public function setDestroy($destroy)
+    public function setDestroy($destroy): self
     {
         if (is_array($destroy)) {
             $this->validateArrayForTemplateAndOther($destroy);
@@ -277,7 +279,7 @@ class Button
     /**
      * @return bool|null
      */
-    public function getEnabled()
+    public function getEnabled(): ?bool
     {
         return $this->enabled;
     }
@@ -287,7 +289,7 @@ class Button
      *
      * @return $this
      */
-    public function setEnabled($enabled)
+    public function setEnabled($enabled): self
     {
         $this->enabled = $enabled;
 
@@ -297,7 +299,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getExtend()
+    public function getExtend(): ?string
     {
         return $this->extend;
     }
@@ -307,7 +309,7 @@ class Button
      *
      * @return $this
      */
-    public function setExtend($extend)
+    public function setExtend($extend): self
     {
         $this->extend = $extend;
 
@@ -315,20 +317,20 @@ class Button
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getInit()
+    public function getInit(): ?array
     {
         return $this->init;
     }
 
     /**
-     * @param array|null $init
+     * @param array<string, mixed>|null $init
      *
      * @return $this
      * @throws Exception
      */
-    public function setInit($init)
+    public function setInit($init): self
     {
         if (is_array($init)) {
             $this->validateArrayForTemplateAndOther($init);
@@ -342,7 +344,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getKey()
+    public function getKey(): ?string
     {
         return $this->key;
     }
@@ -352,7 +354,7 @@ class Button
      *
      * @return $this
      */
-    public function setKey($key)
+    public function setKey($key): self
     {
         $this->key = $key;
 
@@ -362,7 +364,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getName()
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -372,7 +374,7 @@ class Button
      *
      * @return $this
      */
-    public function setName($name)
+    public function setName($name): self
     {
         $this->name = $name;
 
@@ -382,7 +384,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getNamespace()
+    public function getNamespace(): ?string
     {
         return $this->namespace;
     }
@@ -392,7 +394,7 @@ class Button
      *
      * @return $this
      */
-    public function setNamespace($namespace)
+    public function setNamespace($namespace): self
     {
         $this->namespace = $namespace;
 
@@ -402,7 +404,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getText()
+    public function getText(): ?string
     {
         return $this->text;
     }
@@ -412,7 +414,7 @@ class Button
      *
      * @return $this
      */
-    public function setText($text)
+    public function setText($text): self
     {
         $this->text = $text;
 
@@ -422,7 +424,7 @@ class Button
     /**
      * @return string|null
      */
-    public function getTitleAttr()
+    public function getTitleAttr(): ?string
     {
         return $this->titleAttr;
     }
@@ -432,7 +434,7 @@ class Button
      *
      * @return $this
      */
-    public function setTitleAttr($titleAttr)
+    public function setTitleAttr($titleAttr): self
     {
         $this->titleAttr = $titleAttr;
 
@@ -440,19 +442,19 @@ class Button
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getButtonOptions()
+    public function getButtonOptions(): ?array
     {
         return $this->buttonOptions;
     }
 
     /**
-     * @param array|null $buttonOptions
+     * @param array<string, mixed>|null $buttonOptions
      *
      * @return $this
      */
-    public function setButtonOptions($buttonOptions)
+    public function setButtonOptions($buttonOptions): self
     {
         $this->buttonOptions = $buttonOptions;
 

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Editable;
 
+use Override;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -80,6 +82,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getType()
     {
         return 'combodate';
@@ -92,6 +95,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return $this
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -124,7 +128,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return string
      */
-    public function getFormat()
+    public function getFormat(): string
     {
         return $this->format;
     }
@@ -134,7 +138,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setFormat($format)
+    public function setFormat($format): self
     {
         $this->format = $format;
 
@@ -144,7 +148,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return string|null
      */
-    public function getViewFormat()
+    public function getViewFormat(): ?string
     {
         return $this->viewFormat;
     }
@@ -154,7 +158,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setViewFormat($viewFormat)
+    public function setViewFormat($viewFormat): self
     {
         $this->viewFormat = $viewFormat;
 
@@ -164,7 +168,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return int
      */
-    public function getMinYear()
+    public function getMinYear(): int
     {
         return $this->minYear;
     }
@@ -174,7 +178,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setMinYear($minYear)
+    public function setMinYear($minYear): self
     {
         $this->minYear = $minYear;
 
@@ -184,7 +188,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return int
      */
-    public function getMaxYear()
+    public function getMaxYear(): int
     {
         return $this->maxYear;
     }
@@ -194,7 +198,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setMaxYear($maxYear)
+    public function setMaxYear($maxYear): self
     {
         $this->maxYear = $maxYear;
 
@@ -204,7 +208,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return int
      */
-    public function getMinuteStep()
+    public function getMinuteStep(): int
     {
         return $this->minuteStep;
     }
@@ -214,7 +218,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setMinuteStep($minuteStep)
+    public function setMinuteStep($minuteStep): self
     {
         $this->minuteStep = $minuteStep;
 
@@ -224,7 +228,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return int
      */
-    public function getSecondStep()
+    public function getSecondStep(): int
     {
         return $this->secondStep;
     }
@@ -234,7 +238,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setSecondStep($secondStep)
+    public function setSecondStep($secondStep): self
     {
         $this->secondStep = $secondStep;
 
@@ -244,7 +248,7 @@ class CombodateEditable extends AbstractEditable
     /**
      * @return bool
      */
-    public function isSmartDays()
+    public function isSmartDays(): bool
     {
         return $this->smartDays;
     }
@@ -254,7 +258,7 @@ class CombodateEditable extends AbstractEditable
      *
      * @return $this
      */
-    public function setSmartDays($smartDays)
+    public function setSmartDays($smartDays): self
     {
         $this->smartDays = $smartDays;
 

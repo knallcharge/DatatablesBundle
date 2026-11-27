@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -13,6 +14,8 @@ namespace Sg\DatatablesBundle\Datatable\Column;
 
 use DateTime;
 
+use Override;
+
 use function count;
 use function is_array;
 
@@ -24,15 +27,18 @@ class ArrayColumn extends Column
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $row[$this->data] = $this->arrayToString($row[$this->data] ?? []);
+        $dataKey       = (string)$this->data;
+        $row[$dataKey] = $this->arrayToString($row[$dataKey] ?? []);
 
         return parent::renderSingleField($row);
     }
 
     /**
-     * @param int $tab
+     * @param array<array-key, mixed> $array
+     * @param int                     $tab
      */
     protected function arrayToString(array $array, $tab = 0): string
     {
@@ -65,12 +71,15 @@ class ArrayColumn extends Column
         return $arrayField;
     }
 
+    /**
+     * @param array<array-key, mixed> $array
+     */
     protected function isAssociative(array $array): bool
     {
-        if (empty($array)) {
+        if (count($array) === 0) {
             return false;
         }
 
-        return array_keys($array) !== range(0, count($array) - 1);
+        return !array_is_list($array);
     }
 }

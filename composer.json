@@ -27,30 +27,72 @@
     "issues": "https://github.com/stwe/DatatablesBundle/issues"
   },
   "require": {
-    "php": "^8.4",
+    "php": "^8.5",
     "ext-intl": "*",
     "ext-json": "*",
+    "ext-mbstring": "*",
     "doctrine/orm": "^3.3",
     "friendsofsymfony/jsrouting-bundle": "^3.5",
-    "symfony/config": "^7.2|^8.0",
-    "symfony/dependency-injection": "^7.2|^8.0",
-    "symfony/http-foundation": "^7.2|^8.0",
-    "symfony/http-kernel": "^7.2|^8.0",
-    "symfony/framework-bundle": "^7.2|^8.0",
-    "symfony/options-resolver": "^7.2|^8.0",
-    "symfony/property-access": "^7.2|^8.0",
-    "symfony/routing": "^7.2|^8.0",
-    "symfony/security-core": "^7.2|^8.0",
-    "symfony/translation": "^7.2|^8.0",
+    "symfony/config": "^8.0",
+    "symfony/dependency-injection": "^8.0",
+    "symfony/http-foundation": "^8.0",
+    "symfony/http-kernel": "^8.0",
+    "symfony/framework-bundle": "^8.0",
+    "symfony/options-resolver": "^8.0",
+    "symfony/property-access": "^8.0",
+    "symfony/routing": "^8.0",
+    "symfony/security-core": "^8.0",
+    "symfony/translation": "^8.0",
     "twig/twig": "^3.15"
   },
   "require-dev": {
+    "brainbits/phpstan-rules": "^4.0.1",
+    "ekino/phpstan-banned-code": "^3.2",
+    "ergebnis/phpstan-rules": "^2.19.0",
+    "hiperdk/phpstan-rules": "^1.0",
+    "korbeil/phpstan-generic-rules": "^2.1.0",
+    "macropage/phpstan-inspections": "dev-main",
+    "orrison/meliorstan": "^1.0.17",
+    "phpstan/extension-installer": "^1.4.3",
+    "phpstan/phpstan": "^2.3.7",
+    "phpstan/phpstan-deprecation-rules": "^2.0.6",
+    "phpstan/phpstan-doctrine": "^2.1.2",
+    "phpstan/phpstan-phpunit": "^2.1.4",
+    "phpstan/phpstan-strict-rules": "^2.1.2",
+    "phpstan/phpstan-symfony": "^2.1.1",
+    "phpunit/phpunit": "^13.4",
     "roave/security-advisories": "dev-latest",
-    "phpunit/phpunit": "^9.6"
+    "shipmonk/dead-code-detector": "^1.4.2",
+    "shipmonk/memory-scanner": "^1.0",
+    "shipmonk/phpstan-rules": "^4.4.1",
+    "slam/phpstan-extensions": "^6.10",
+    "slevomat/coding-standard": "^8.32.0",
+    "spaze/phpstan-disallowed-calls": "^4.15.1",
+    "squizlabs/php_codesniffer": "^4.0.4",
+    "symplify/phpstan-rules": "^14.19.4",
+    "thecodingmachine/phpstan-strict-rules": "^2.0",
+    "voku/phpstan-rules": "^3.7"
   },
   "autoload": {
     "psr-4": {
       "Sg\\DatatablesBundle\\": ""
     }
+  },
+  "config": {
+    "allow-plugins": {
+      "phpstan/extension-installer": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "replace": {
+    "symfony/polyfill-php72": "*",
+    "symfony/polyfill-php73": "*",
+    "symfony/polyfill-php74": "*",
+    "symfony/polyfill-php80": "*",
+    "symfony/polyfill-php81": "*",
+    "symfony/polyfill-php82": "*",
+    "symfony/polyfill-php83": "*",
+    "symfony/polyfill-php84": "*",
+    "symfony/polyfill-php85": "*"
   }
 }

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -19,7 +21,7 @@ use function is_array;
 /**
  * Class Events
  */
-class Events
+final class Events
 {
     use OptionsTrait;
 
@@ -33,110 +35,110 @@ class Events
     /**
      * Fired when the column widths are recalculated.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $columnSizing;
 
     /**
      * Fired when the visibility of a column changes.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $columnVisibility;
 
     /**
      * Fired when a table is destroyed.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $destroy;
 
     /**
      * An error has occurred during DataTables processing of data.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $error;
 
     /**
      * Fired when the page length is changed.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $length;
 
     /**
      * Fired when the data contained in the table is ordered.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $order;
 
     /**
      * Fired when the table's paging is updated.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $page;
 
     /**
      * Triggered immediately before data load.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $preInit;
 
     /**
      * Fired before an Ajax request is made.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $preXhr;
 
     /**
      * Fired when DataTables is processing data.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $processing;
 
     /**
      * Fired when the table is filtered.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $search;
 
     /**
      * Fired once state has been loaded and applied.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateLoaded;
 
     /**
      * Fired when loading state from storage.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateLoadParams;
 
     /**
      * Fired when saving table state information.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $stateSaveParams;
 
     /**
      * Fired when an Ajax request is completed.
      *
-     * @var array|null
+     * @var array<string, mixed>|null
      */
     protected $xhr;
 
     /**
-     * @throws Exception
+     * @throws Exception|TypesException
      */
     public function __construct()
     {
@@ -152,7 +154,7 @@ class Events
      *
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'column_sizing'     => null,
@@ -196,20 +198,20 @@ class Events
     //-------------------------------------------------
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getColumnSizing()
+    public function getColumnSizing(): ?array
     {
         return $this->columnSizing;
     }
 
     /**
-     * @param array|null $columnSizing
+     * @param array<string, mixed>|null $columnSizing
      *
      * @return $this
      * @throws Exception
      */
-    public function setColumnSizing($columnSizing)
+    public function setColumnSizing($columnSizing): self
     {
         if (is_array($columnSizing)) {
             $this->validateArrayForTemplateAndOther($columnSizing);
@@ -221,20 +223,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getColumnVisibility()
+    public function getColumnVisibility(): ?array
     {
         return $this->columnVisibility;
     }
 
     /**
-     * @param array|null $columnVisibility
+     * @param array<string, mixed>|null $columnVisibility
      *
      * @return $this
      * @throws Exception
      */
-    public function setColumnVisibility($columnVisibility)
+    public function setColumnVisibility($columnVisibility): self
     {
         if (is_array($columnVisibility)) {
             $this->validateArrayForTemplateAndOther($columnVisibility);
@@ -246,20 +248,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getDestroy()
+    public function getDestroy(): ?array
     {
         return $this->destroy;
     }
 
     /**
-     * @param array|null $destroy
+     * @param array<string, mixed>|null $destroy
      *
      * @return $this
      * @throws Exception
      */
-    public function setDestroy($destroy)
+    public function setDestroy($destroy): self
     {
         if (is_array($destroy)) {
             $this->validateArrayForTemplateAndOther($destroy);
@@ -271,20 +273,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getError()
+    public function getError(): ?array
     {
         return $this->error;
     }
 
     /**
-     * @param array|null $error
+     * @param array<string, mixed>|null $error
      *
      * @return $this
      * @throws Exception
      */
-    public function setError($error)
+    public function setError($error): self
     {
         if (is_array($error)) {
             $this->validateArrayForTemplateAndOther($error);
@@ -296,20 +298,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getLength()
+    public function getLength(): ?array
     {
         return $this->length;
     }
 
     /**
-     * @param array|null $length
+     * @param array<string, mixed>|null $length
      *
      * @return $this
      * @throws Exception
      */
-    public function setLength($length)
+    public function setLength($length): self
     {
         if (is_array($length)) {
             $this->validateArrayForTemplateAndOther($length);
@@ -321,20 +323,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getOrder()
+    public function getOrder(): ?array
     {
         return $this->order;
     }
 
     /**
-     * @param array|null $order
+     * @param array<string, mixed>|null $order
      *
      * @return $this
      * @throws Exception
      */
-    public function setOrder($order)
+    public function setOrder($order): self
     {
         if (is_array($order)) {
             $this->validateArrayForTemplateAndOther($order);
@@ -346,20 +348,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getPage()
+    public function getPage(): ?array
     {
         return $this->page;
     }
 
     /**
-     * @param array|null $page
+     * @param array<string, mixed>|null $page
      *
      * @return $this
      * @throws Exception
      */
-    public function setPage($page)
+    public function setPage($page): self
     {
         if (is_array($page)) {
             $this->validateArrayForTemplateAndOther($page);
@@ -371,20 +373,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getPreInit()
+    public function getPreInit(): ?array
     {
         return $this->preInit;
     }
 
     /**
-     * @param array|null $preInit
+     * @param array<string, mixed>|null $preInit
      *
      * @return $this
      * @throws Exception
      */
-    public function setPreInit($preInit)
+    public function setPreInit($preInit): self
     {
         if (is_array($preInit)) {
             $this->validateArrayForTemplateAndOther($preInit);
@@ -396,20 +398,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getPreXhr()
+    public function getPreXhr(): ?array
     {
         return $this->preXhr;
     }
 
     /**
-     * @param array|null $preXhr
+     * @param array<string, mixed>|null $preXhr
      *
      * @return $this
      * @throws Exception
      */
-    public function setPreXhr($preXhr)
+    public function setPreXhr($preXhr): self
     {
         if (is_array($preXhr)) {
             $this->validateArrayForTemplateAndOther($preXhr);
@@ -421,20 +423,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getProcessing()
+    public function getProcessing(): ?array
     {
         return $this->processing;
     }
 
     /**
-     * @param array|null $processing
+     * @param array<string, mixed>|null $processing
      *
      * @return $this
      * @throws Exception
      */
-    public function setProcessing($processing)
+    public function setProcessing($processing): self
     {
         if (is_array($processing)) {
             $this->validateArrayForTemplateAndOther($processing);
@@ -446,20 +448,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getSearch()
+    public function getSearch(): ?array
     {
         return $this->search;
     }
 
     /**
-     * @param array|null $search
+     * @param array<string, mixed>|null $search
      *
      * @return $this
      * @throws Exception
      */
-    public function setSearch($search)
+    public function setSearch($search): self
     {
         if (is_array($search)) {
             $this->validateArrayForTemplateAndOther($search);
@@ -471,20 +473,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateLoaded()
+    public function getStateLoaded(): ?array
     {
         return $this->stateLoaded;
     }
 
     /**
-     * @param array|null $stateLoaded
+     * @param array<string, mixed>|null $stateLoaded
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateLoaded($stateLoaded)
+    public function setStateLoaded($stateLoaded): self
     {
         if (is_array($stateLoaded)) {
             $this->validateArrayForTemplateAndOther($stateLoaded);
@@ -496,20 +498,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateLoadParams()
+    public function getStateLoadParams(): ?array
     {
         return $this->stateLoadParams;
     }
 
     /**
-     * @param array|null $stateLoadParams
+     * @param array<string, mixed>|null $stateLoadParams
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateLoadParams($stateLoadParams)
+    public function setStateLoadParams($stateLoadParams): self
     {
         if (is_array($stateLoadParams)) {
             $this->validateArrayForTemplateAndOther($stateLoadParams);
@@ -521,20 +523,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getStateSaveParams()
+    public function getStateSaveParams(): ?array
     {
         return $this->stateSaveParams;
     }
 
     /**
-     * @param array|null $stateSaveParams
+     * @param array<string, mixed>|null $stateSaveParams
      *
      * @return $this
      * @throws Exception
      */
-    public function setStateSaveParams($stateSaveParams)
+    public function setStateSaveParams($stateSaveParams): self
     {
         if (is_array($stateSaveParams)) {
             $this->validateArrayForTemplateAndOther($stateSaveParams);
@@ -546,20 +548,20 @@ class Events
     }
 
     /**
-     * @return array|null
+     * @return array<string, mixed>|null
      */
-    public function getXhr()
+    public function getXhr(): ?array
     {
         return $this->xhr;
     }
 
     /**
-     * @param array|null $xhr
+     * @param array<string, mixed>|null $xhr
      *
      * @return $this
      * @throws Exception
      */
-    public function setXhr($xhr)
+    public function setXhr($xhr): self
     {
         if (is_array($xhr)) {
             $this->validateArrayForTemplateAndOther($xhr);

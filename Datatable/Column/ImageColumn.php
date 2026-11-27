@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,7 +12,9 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Sg\DatatablesBundle\Datatable\Filter\TextFilter;
 use Sg\DatatablesBundle\Datatable\Helper;
 use Symfony\Component\OptionsResolver\Options;
@@ -20,7 +23,9 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function count;
+use function is_array;
 
 /**
  * Class ImageColumn
@@ -101,9 +106,10 @@ class ImageColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $path = Helper::getDataPropertyPath($this->data);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
             $content = $this->renderImageTemplate($this->accessor->getValue($row, $path), '-image');
@@ -119,26 +125,26 @@ class ImageColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
         // e.g. images[ ].fileName
         //     => $path = [images]
         //     => $value = [fileName]
-        $value = null;
-        $path  = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
             $images = $this->accessor->getValue($row, $path);
 
-            if (count($images) > 0) {
-                foreach ($images as $key => $image) {
-                    $currentPath = $path . '[' . $key . ']' . $value;
+            if (is_array($images) && count($images) > 0) {
+                foreach (array_keys($images) as $key) {
+                    $currentPath = $path . '[' . $key . ']' . ($value ?? '');
                     $content     = $this->renderImageTemplate($this->accessor->getValue($row, $currentPath), '-gallery-image');
                     $this->accessor->setValue($row, $currentPath, $content);
                 }
             } else {
                 // create an entry for the placeholder image
-                $currentPath = $path . '[0]' . $value;
+                $currentPath = $path . '[0]' . ($value ?? '');
                 $content     = $this->renderImageTemplate(null, '-gallery-image');
                 $this->accessor->setValue($row, $currentPath, $content);
             }
@@ -150,6 +156,7 @@ class ImageColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/thumb.html.twig';
@@ -161,7 +168,10 @@ class ImageColumn extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -187,7 +197,7 @@ class ImageColumn extends AbstractColumn
         $resolver->setAllowedTypes('holder_height', 'string');
         $resolver->setAllowedTypes('enlarge', 'bool');
 
-        $resolver->setNormalizer('enlarge', function (Options $options, $value) {
+        $resolver->setNormalizer('enlarge', static function (Options $options, bool $value) {
             if ($options['imagine_filter_enlarged'] === null && $value === true) {
                 throw new Exception('ImageColumn::configureOptions(): For the enlarge option, imagine_filter_enlarged should not be null.');
             }
@@ -205,7 +215,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return string
      */
-    public function getImagineFilter()
+    public function getImagineFilter(): string
     {
         return $this->imagineFilter;
     }
@@ -215,7 +225,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setImagineFilter($imagineFilter)
+    public function setImagineFilter($imagineFilter): self
     {
         $this->imagineFilter = $imagineFilter;
 
@@ -225,7 +235,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return string|null
      */
-    public function getImagineFilterEnlarged()
+    public function getImagineFilterEnlarged(): ?string
     {
         return $this->imagineFilterEnlarged;
     }
@@ -235,7 +245,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setImagineFilterEnlarged($imagineFilterEnlarged)
+    public function setImagineFilterEnlarged($imagineFilterEnlarged): self
     {
         $this->imagineFilterEnlarged = $imagineFilterEnlarged;
 
@@ -245,7 +255,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return string
      */
-    public function getRelativePath()
+    public function getRelativePath(): string
     {
         return $this->relativePath;
     }
@@ -255,7 +265,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setRelativePath($relativePath)
+    public function setRelativePath($relativePath): self
     {
         $this->relativePath = $relativePath;
 
@@ -265,7 +275,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return string|null
      */
-    public function getHolderUrl()
+    public function getHolderUrl(): ?string
     {
         return $this->holderUrl;
     }
@@ -275,7 +285,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setHolderUrl($holderUrl)
+    public function setHolderUrl($holderUrl): self
     {
         $this->holderUrl = $holderUrl;
 
@@ -285,7 +295,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return string
      */
-    public function getHolderWidth()
+    public function getHolderWidth(): string
     {
         return $this->holderWidth;
     }
@@ -295,7 +305,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setHolderWidth($holderWidth)
+    public function setHolderWidth($holderWidth): self
     {
         $this->holderWidth = $holderWidth;
 
@@ -305,7 +315,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return string
      */
-    public function getHolderHeight()
+    public function getHolderHeight(): string
     {
         return $this->holderHeight;
     }
@@ -315,7 +325,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setHolderHeight($holderHeight)
+    public function setHolderHeight($holderHeight): self
     {
         $this->holderHeight = $holderHeight;
 
@@ -325,7 +335,7 @@ class ImageColumn extends AbstractColumn
     /**
      * @return bool
      */
-    public function isEnlarge()
+    public function isEnlarge(): bool
     {
         return $this->enlarge;
     }
@@ -335,7 +345,7 @@ class ImageColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setEnlarge($enlarge)
+    public function setEnlarge($enlarge): self
     {
         $this->enlarge = $enlarge;
 
@@ -357,7 +367,7 @@ class ImageColumn extends AbstractColumn
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    private function renderImageTemplate($data, $classSuffix)
+    private function renderImageTemplate($data, $classSuffix): string
     {
         return $this->twig->render(
             $this->getCellContentTemplate(),

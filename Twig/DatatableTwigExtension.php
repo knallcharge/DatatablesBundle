@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +13,7 @@
 namespace Sg\DatatablesBundle\Twig;
 
 use Closure;
+use Override;
 use Sg\DatatablesBundle\Datatable\Action\Action;
 use Sg\DatatablesBundle\Datatable\Column\ColumnInterface;
 use Sg\DatatablesBundle\Datatable\DatatableInterface;
@@ -27,12 +29,11 @@ use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 use function is_array;
-use function is_bool;
 
 /**
  * Class DatatableTwigExtension
  */
-class DatatableTwigExtension extends AbstractExtension
+final class DatatableTwigExtension extends AbstractExtension
 {
     /**
      * The PropertyAccessor.
@@ -60,7 +61,10 @@ class DatatableTwigExtension extends AbstractExtension
 
     /**
      * {@inheritdoc}
+     *
+     * @return list<TwigFunction>
      */
+    #[Override]
     public function getFunctions(): array
     {
         return [
@@ -94,7 +98,10 @@ class DatatableTwigExtension extends AbstractExtension
 
     /**
      * {@inheritdoc}
+     *
+     * @return list<TwigFilter>
      */
+    #[Override]
     public function getFilters(): array
     {
         return [
@@ -191,7 +198,7 @@ class DatatableTwigExtension extends AbstractExtension
 
         if ($searchColumn !== null) {
             $columns           = $datatable->getColumnBuilder()->getColumnNames();
-            $searchColumnIndex = $columns[$searchColumn];
+            $searchColumnIndex = $columns[(string)$searchColumn];
         } else {
             $searchColumnIndex = $index;
         }
@@ -229,6 +236,7 @@ class DatatableTwigExtension extends AbstractExtension
 
         /** @var Action $action */
         foreach ($actions as $actionKey => $action) {
+            $actionKey       = (int)$actionKey;
             $routeParameters = $action->getRouteParameters();
             if (is_array($routeParameters)) {
                 foreach ($routeParameters as $key => $value) {
@@ -243,10 +251,6 @@ class DatatableTwigExtension extends AbstractExtension
             if ($action->isButton()) {
                 if ($action->getButtonValue() !== null) {
                     $values[$actionKey] = $action->getButtonValue();
-
-                    if (is_bool($values[$actionKey])) {
-                        $values[$actionKey] = (int)$values[$actionKey];
-                    }
 
                     if ($action->isButtonValuePrefix() === true) {
                         $values[$actionKey] = 'sg-datatables-' . $datatableName . '-multiselect-button-' . $actionKey . '-' . $values[$actionKey];

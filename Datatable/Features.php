@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -128,6 +130,7 @@ class Features
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -141,7 +144,7 @@ class Features
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'auto_width'    => null,
@@ -179,7 +182,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getAutoWidth()
+    public function getAutoWidth(): ?bool
     {
         return $this->autoWidth;
     }
@@ -189,7 +192,7 @@ class Features
      *
      * @return $this
      */
-    public function setAutoWidth($autoWidth)
+    public function setAutoWidth($autoWidth): self
     {
         $this->autoWidth = $autoWidth;
 
@@ -199,7 +202,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getDeferRender()
+    public function getDeferRender(): ?bool
     {
         return $this->deferRender;
     }
@@ -209,7 +212,7 @@ class Features
      *
      * @return $this
      */
-    public function setDeferRender($deferRender)
+    public function setDeferRender($deferRender): self
     {
         $this->deferRender = $deferRender;
 
@@ -219,7 +222,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getInfo()
+    public function getInfo(): ?bool
     {
         return $this->info;
     }
@@ -229,7 +232,7 @@ class Features
      *
      * @return $this
      */
-    public function setInfo($info)
+    public function setInfo($info): self
     {
         $this->info = $info;
 
@@ -239,7 +242,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getLengthChange()
+    public function getLengthChange(): ?bool
     {
         return $this->lengthChange;
     }
@@ -249,7 +252,7 @@ class Features
      *
      * @return $this
      */
-    public function setLengthChange($lengthChange)
+    public function setLengthChange($lengthChange): self
     {
         $this->lengthChange = $lengthChange;
 
@@ -259,7 +262,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getOrdering()
+    public function getOrdering(): ?bool
     {
         return $this->ordering;
     }
@@ -269,7 +272,7 @@ class Features
      *
      * @return $this
      */
-    public function setOrdering($ordering)
+    public function setOrdering($ordering): self
     {
         $this->ordering = $ordering;
 
@@ -279,7 +282,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getPaging()
+    public function getPaging(): ?bool
     {
         return $this->paging;
     }
@@ -289,7 +292,7 @@ class Features
      *
      * @return $this
      */
-    public function setPaging($paging)
+    public function setPaging($paging): self
     {
         $this->paging = $paging;
 
@@ -299,7 +302,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getProcessing()
+    public function getProcessing(): ?bool
     {
         return $this->processing;
     }
@@ -309,7 +312,7 @@ class Features
      *
      * @return $this
      */
-    public function setProcessing($processing)
+    public function setProcessing($processing): self
     {
         $this->processing = $processing;
 
@@ -319,7 +322,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getScrollX()
+    public function getScrollX(): ?bool
     {
         return $this->scrollX;
     }
@@ -329,7 +332,7 @@ class Features
      *
      * @return $this
      */
-    public function setScrollX($scrollX)
+    public function setScrollX($scrollX): self
     {
         $this->scrollX = $scrollX;
 
@@ -339,7 +342,7 @@ class Features
     /**
      * @return string|null
      */
-    public function getScrollY()
+    public function getScrollY(): ?string
     {
         return $this->scrollY;
     }
@@ -349,7 +352,7 @@ class Features
      *
      * @return $this
      */
-    public function setScrollY($scrollY)
+    public function setScrollY($scrollY): self
     {
         $this->scrollY = $scrollY;
 
@@ -359,7 +362,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getSearching()
+    public function getSearching(): ?bool
     {
         return $this->searching;
     }
@@ -369,7 +372,7 @@ class Features
      *
      * @return $this
      */
-    public function setSearching($searching)
+    public function setSearching($searching): self
     {
         $this->searching = $searching;
 
@@ -379,7 +382,7 @@ class Features
     /**
      * @return bool|null
      */
-    public function getStateSave()
+    public function getStateSave(): ?bool
     {
         return $this->stateSave;
     }
@@ -389,7 +392,7 @@ class Features
      *
      * @return $this
      */
-    public function setStateSave($stateSave)
+    public function setStateSave($stateSave): self
     {
         $this->stateSave = $stateSave;
 

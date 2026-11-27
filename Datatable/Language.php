@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,18 +12,19 @@
 
 namespace Sg\DatatablesBundle\Datatable;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * Class Language
  */
-class Language
+final class Language
 {
     use OptionsTrait;
 
     /**
-     * @var array
+     * @var array<string, string>
      */
     protected $languageCDNFile = [
         'af' => 'Afrikaans.json',
@@ -83,7 +85,7 @@ class Language
         'te' => 'Telugu.json',
         'th' => 'Thai.json',
         'tr' => 'Turkish.json',
-        'uk' => 'Ukranian.json',
+        'uk' => 'Ukrainian.json',
         'ur' => 'Urdu.json',
         'uz' => 'Uzbek.json',
         'vi' => 'Vietnamese.json',
@@ -116,6 +118,7 @@ class Language
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -129,7 +132,7 @@ class Language
     /**
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults([
                                    'cdn_language_by_locale' => false,
@@ -149,9 +152,9 @@ class Language
     //-------------------------------------------------
 
     /**
-     * @return array
+     * @return array<string, string>
      */
-    public function getLanguageCDNFile()
+    public function getLanguageCDNFile(): array
     {
         return $this->languageCDNFile;
     }
@@ -159,7 +162,7 @@ class Language
     /**
      * @return bool
      */
-    public function isCdnLanguageByLocale()
+    public function isCdnLanguageByLocale(): bool
     {
         return $this->cdnLanguageByLocale;
     }
@@ -169,7 +172,7 @@ class Language
      *
      * @return $this
      */
-    public function setCdnLanguageByLocale($cdnLanguageByLocale)
+    public function setCdnLanguageByLocale($cdnLanguageByLocale): self
     {
         $this->cdnLanguageByLocale = $cdnLanguageByLocale;
 
@@ -179,7 +182,7 @@ class Language
     /**
      * @return bool
      */
-    public function isLanguageByLocale()
+    public function isLanguageByLocale(): bool
     {
         return $this->languageByLocale;
     }
@@ -189,7 +192,7 @@ class Language
      *
      * @return $this
      */
-    public function setLanguageByLocale($languageByLocale)
+    public function setLanguageByLocale($languageByLocale): self
     {
         $this->languageByLocale = $languageByLocale;
 
@@ -199,7 +202,7 @@ class Language
     /**
      * @return string|null
      */
-    public function getLanguage()
+    public function getLanguage(): ?string
     {
         return $this->language;
     }
@@ -209,7 +212,7 @@ class Language
      *
      * @return $this
      */
-    public function setLanguage($language)
+    public function setLanguage($language): self
     {
         $this->language = $language;
 

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -25,12 +26,12 @@ use function is_callable;
 /**
  * Class DatatableFormatter
  */
-class DatatableFormatter
+final class DatatableFormatter
 {
     /**
      * The output array.
      *
-     * @var array
+     * @var array{data: array<int, array<string, mixed>>}
      */
     private $output;
 
@@ -55,8 +56,13 @@ class DatatableFormatter
 
     /**
      * Create the output array.
+     *
+     * @param Paginator<mixed>   $paginator
+     * @param DatatableInterface $datatable
+     *
+     * @return void
      */
-    public function runFormatter(Paginator $paginator, DatatableInterface $datatable)
+    public function runFormatter(Paginator $paginator, DatatableInterface $datatable): void
     {
         $lineFormatter = $datatable->getLineFormatter();
         $columns       = $datatable->getColumnBuilder()->getColumns();
@@ -64,34 +70,36 @@ class DatatableFormatter
         $rows = [];
         foreach ($paginator as $row) {
             // Adding custom DQL fields make PARTIAL columns stored in key 0
-            if (isset($row[0])) {
+            if (array_key_exists(0, $row) && $row[0] !== null) {
                 $row = array_merge($row, $row[0]);
                 unset($row[0]);
             }
 
             // Format custom DQL fields output ('custom.dql.name' => $row['custom']['dql']['name'] = 'value')
             foreach ($columns as $column) {
+                $columnData = (string)$column->getData();
+
                 // @noinspection PhpUndefinedMethodInspection
                 if ($column->isCustomDql() === true) {
-                    $columnAlias = str_replace('.', '_', $column->getData());
-                    $columnPath  = '[' . str_replace('.', '][', $column->getData()) . ']';
-                    // @noinspection PhpUndefinedMethodInspection
-                    if ($columnAlias !== $column->getData()) {
+                    $columnAlias = str_replace('.', '_', $columnData);
+                    $columnPath  = '[' . str_replace('.', '][', $columnData) . ']';
+                    if ($columnAlias !== $columnData) {
                         $this->accessor->setValue($row, $columnPath, $row[$columnAlias]);
                         unset($row[$columnAlias]);
                     }
                 }
             }
 
-            // 1. Set (if necessary) the custom data source for the Columns with a 'data' option
+            // Set (if necessary) the custom data source for the Columns with a 'data' option
             foreach ($columns as $column) {
-                $dql  = $column->getDql();
-                $data = $column->getData();
+                $columnData = (string)$column->getData();
+                $dql        = $column->getDql();
 
                 // @noinspection PhpUndefinedMethodInspection
-                if ($dql !== null && $dql !== $data && array_key_exists($data, $row) === false && ($column->isAssociation() === false)) {
-                    $row[$data] = $row[$dql];
-                    unset($row[$dql]);
+                if ($dql !== null && $dql !== $columnData && array_key_exists($columnData, $row) === false && ($column->isAssociation() === false)) {
+                    $dqlKey           = $dql;
+                    $row[$columnData] = $row[$dqlKey];
+                    unset($row[$dqlKey]);
                 }
             }
 
@@ -106,8 +114,8 @@ class DatatableFormatter
 
         foreach ($rows as $row) {
             // 2. Call the the lineFormatter to format row items
-            if ($lineFormatter !== null && is_callable($lineFormatter)) {
-                $row = call_user_func($lineFormatter, $row);
+            if (is_callable($lineFormatter)) {
+                $row = $lineFormatter($row);
             }
 
             /** @var ColumnInterface $column */
@@ -120,7 +128,7 @@ class DatatableFormatter
 
             foreach ($columns as $column) {
                 if (!$column->getSentInResponse()) {
-                    unset($row[$column->getDql()]);
+                    unset($row[(string)$column->getDql()]);
                 }
             }
 
@@ -133,9 +141,9 @@ class DatatableFormatter
     //-------------------------------------------------
 
     /**
-     * @return array
+     * @return array{data: array<int, array<string, mixed>>}
      */
-    public function getOutput()
+    public function getOutput(): array
     {
         return $this->output;
     }

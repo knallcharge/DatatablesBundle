@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -15,6 +16,7 @@ use DateTime;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\QueryBuilder;
 use Exception;
+use Override;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -29,6 +31,7 @@ class DateRangeFilter extends AbstractFilter
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getTemplate()
     {
         return '@SgDatatables/filter/daterange.html.twig';
@@ -36,16 +39,20 @@ class DateRangeFilter extends AbstractFilter
 
     /**
      * {@inheritdoc}
+     *
+     * @param string $searchValue
+     *
      * @throws Exception
      */
+    #[Override]
     public function addAndExpression(Andx $andExpr, QueryBuilder $qb, $searchField, $searchValue, $searchTypeOfField, &$parameterCounter)
     {
-        if (!str_contains($searchValue, '-')) {
+        if (!str_contains($searchValue, ' - ')) {
             return $andExpr;
         }
-        [$_dateStart, $_dateEnd] = explode(' - ', $searchValue);
-        $dateStart = new DateTime($_dateStart);
-        $dateEnd   = new DateTime($_dateEnd);
+        [$dateStartRaw, $dateEndRaw] = explode(' - ', $searchValue);
+        $dateStart = new DateTime($dateStartRaw);
+        $dateEnd   = new DateTime($dateEndRaw);
         $dateEnd->setTime(23, 59, 59);
 
         $andExpr          = $this->getBetweenAndExpression($andExpr, $qb, $searchField, $dateStart->format('Y-m-d H:i:s'), $dateEnd->format('Y-m-d H:i:s'), $parameterCounter);
@@ -61,6 +68,7 @@ class DateRangeFilter extends AbstractFilter
     /**
      * @return $this
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -79,7 +87,7 @@ class DateRangeFilter extends AbstractFilter
      *
      * @return string
      */
-    public function getType()
+    public function getType(): string
     {
         return 'text';
     }

@@ -1,5 +1,5 @@
 <?php /** @noinspection DuplicatedCode */
-/** @noinspection DuplicatedCode */
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,7 +12,9 @@
 
 namespace Sg\DatatablesBundle\Datatable\Column;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
+use Override;
 use Random\RandomException;
 use Sg\DatatablesBundle\Datatable\Editable\EditableInterface;
 use Sg\DatatablesBundle\Datatable\Filter\TextFilter;
@@ -22,7 +24,9 @@ use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
 
+use function array_keys;
 use function count;
+use function is_array;
 use function is_string;
 
 /**
@@ -61,12 +65,13 @@ class DateTimeColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError|RandomException
      */
+    #[Override]
     public function renderSingleField(array &$row)
     {
-        $path = Helper::getDataPropertyPath($this->data);
+        [$path] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
-            if ($this->isEditableContentRequired($row) === true) {
+            if ($this->editable !== null && $this->isEditableContentRequired($row) === true) {
                 $content = $this->renderTemplate($this->accessor->getValue($row, $path), $row[$this->editable->getPk()]);
             } else {
                 $content = $this->renderTemplate($this->accessor->getValue($row, $path));
@@ -83,20 +88,20 @@ class DateTimeColumn extends AbstractColumn
      *
      * @throws LoaderError|RuntimeError|SyntaxError|RandomException
      */
+    #[Override]
     public function renderToMany(array &$row)
     {
-        $value = null;
-        $path  = Helper::getDataPropertyPath($this->data, $value);
+        [$path, $value] = Helper::getDataPropertyPath($this->data);
 
         if ($this->accessor->isReadable($row, $path)) {
             $entries = $this->accessor->getValue($row, $path);
 
-            if ($entries !== null && count($entries) > 0) {
-                foreach ($entries as $key => $entry) {
-                    $currentPath       = $path . '[' . $key . ']' . $value;
+            if (is_array($entries) && count($entries) > 0) {
+                foreach (array_keys($entries) as $key) {
+                    $currentPath       = $path . '[' . $key . ']' . ($value ?? '');
                     $currentObjectPath = Helper::getPropertyPathObjectNotation($path, $key, $value);
 
-                    if ($this->isEditableContentRequired($row) === true) {
+                    if ($this->editable !== null && $this->isEditableContentRequired($row) === true) {
                         $content = $this->renderTemplate(
                             $this->accessor->getValue($row, $currentPath),
                             $row[$this->editable->getPk()],
@@ -118,6 +123,7 @@ class DateTimeColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function getCellContentTemplate()
     {
         return '@SgDatatables/render/datetime.html.twig';
@@ -126,8 +132,11 @@ class DateTimeColumn extends AbstractColumn
     /**
      * {@inheritdoc}
      *
+     * @return string|null
+     *
      * @throws LoaderError|RuntimeError|SyntaxError
      */
+    #[Override]
     public function renderPostCreateDatatableJsContent()
     {
         if ($this->editable instanceof EditableInterface) {
@@ -152,7 +161,10 @@ class DateTimeColumn extends AbstractColumn
 
     /**
      * @return $this
+     *
+     * @throws TypesException
      */
+    #[Override]
     public function configureOptions(OptionsResolver $resolver)
     {
         parent::configureOptions($resolver);
@@ -181,7 +193,7 @@ class DateTimeColumn extends AbstractColumn
      *
      * @return string
      */
-    public function getDateFormat()
+    public function getDateFormat(): string
     {
         return $this->dateFormat;
     }
@@ -195,9 +207,9 @@ class DateTimeColumn extends AbstractColumn
      * @throws Exception
      *
      */
-    public function setDateFormat($dateFormat)
+    public function setDateFormat($dateFormat): self
     {
-        if (empty($dateFormat) || !is_string($dateFormat)) {
+        if (!is_string($dateFormat) || $dateFormat === '' || $dateFormat === '0') {
             throw new Exception('DateTimeColumn::setDateFormat(): A non-empty string is expected.');
         }
 
@@ -209,7 +221,7 @@ class DateTimeColumn extends AbstractColumn
     /**
      * @return bool
      */
-    public function isTimeago()
+    public function isTimeago(): bool
     {
         return $this->timeago;
     }
@@ -219,7 +231,7 @@ class DateTimeColumn extends AbstractColumn
      *
      * @return $this
      */
-    public function setTimeago($timeago)
+    public function setTimeago($timeago): self
     {
         $this->timeago = $timeago;
 
@@ -233,9 +245,9 @@ class DateTimeColumn extends AbstractColumn
     /**
      * Render template.
      *
-     * @param string|null $data
-     * @param null        $pk
-     * @param null        $path
+     * @param string|null     $data
+     * @param string|int|null $primaryKey
+     * @param string|null     $path
      *
      * @return string
      * @throws LoaderError
@@ -243,7 +255,7 @@ class DateTimeColumn extends AbstractColumn
      * @throws SyntaxError
      * @throws RandomException
      */
-    private function renderTemplate($data, $pk = null, $path = null)
+    private function renderTemplate($data, $primaryKey = null, $path = null): string
     {
         $renderVars = [
             'data'            => $data,
@@ -255,10 +267,10 @@ class DateTimeColumn extends AbstractColumn
         ];
 
         // editable vars
-        if ($pk !== null) {
+        if ($primaryKey !== null) {
             $renderVars = array_merge($renderVars, [
                 'column_class_editable_selector' => $this->getColumnClassEditableSelector(),
-                'pk'                             => $pk,
+                'pk'                             => $primaryKey,
                 'path'                           => $path,
             ]);
         }

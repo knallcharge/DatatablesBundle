@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,6 +12,7 @@
 
 namespace Sg\DatatablesBundle\Datatable\Extension;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use Sg\DatatablesBundle\Datatable\OptionsTrait;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -18,7 +20,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Class Select
  */
-class Select
+final class Select
 {
     use OptionsTrait;
 
@@ -70,6 +72,7 @@ class Select
 
     /**
      * @throws Exception
+     * @throws TypesException
      */
     public function __construct()
     {
@@ -85,7 +88,7 @@ class Select
      *
      * @return $this
      */
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): self
     {
         $resolver->setDefaults(
             [
@@ -117,17 +120,17 @@ class Select
     /**
      * @return bool|null
      */
-    public function getBlurable()
+    public function getBlurable(): ?bool
     {
         return $this->blurable;
     }
 
     /**
-     * @param string|null $blurable
+     * @param bool|null $blurable
      *
      * @return $this
      */
-    public function setBlurable($blurable)
+    public function setBlurable($blurable): self
     {
         $this->blurable = $blurable;
 
@@ -137,7 +140,7 @@ class Select
     /**
      * @return string|null
      */
-    public function getClassName()
+    public function getClassName(): ?string
     {
         return $this->className;
     }
@@ -147,7 +150,7 @@ class Select
      *
      * @return $this
      */
-    public function setClassName($className)
+    public function setClassName($className): self
     {
         $this->className = $className;
 
@@ -157,7 +160,7 @@ class Select
     /**
      * @return bool|null
      */
-    public function getInfo()
+    public function getInfo(): ?bool
     {
         return $this->info;
     }
@@ -167,7 +170,7 @@ class Select
      *
      * @return $this
      */
-    public function setInfo($info)
+    public function setInfo($info): self
     {
         $this->info = $info;
 
@@ -177,7 +180,7 @@ class Select
     /**
      * @return string|null
      */
-    public function getItems()
+    public function getItems(): ?string
     {
         return $this->items;
     }
@@ -187,7 +190,7 @@ class Select
      *
      * @return $this
      */
-    public function setItems($items)
+    public function setItems($items): self
     {
         $this->items = $items;
 
@@ -197,7 +200,7 @@ class Select
     /**
      * @return string|null
      */
-    public function getSelector()
+    public function getSelector(): ?string
     {
         return $this->selector;
     }
@@ -207,7 +210,7 @@ class Select
      *
      * @return $this
      */
-    public function setSelector($selector)
+    public function setSelector($selector): self
     {
         $this->selector = $selector;
 
@@ -217,7 +220,7 @@ class Select
     /**
      * @return string|null
      */
-    public function getStyle()
+    public function getStyle(): ?string
     {
         return $this->style;
     }
@@ -227,7 +230,7 @@ class Select
      *
      * @return $this
      */
-    public function setStyle($style)
+    public function setStyle($style): self
     {
         $this->style = $style;
 

@@ -1,4 +1,5 @@
-<?php /** @noinspection DuplicatedCode */
+<?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -20,15 +21,16 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
-use function get_class;
+use function get_debug_type;
 use function gettype;
 use function in_array;
 use function is_string;
+use function sprintf;
 
 /**
  * Class DatatableFactory
  */
-class DatatableFactory
+final class DatatableFactory
 {
     /**
      * The AuthorizationChecker service.
@@ -63,7 +65,7 @@ class DatatableFactory
      *
      * @var EntityManagerInterface
      */
-    protected $em;
+    protected $entityManager;
 
     /**
      * The Twig Environment.
@@ -75,9 +77,9 @@ class DatatableFactory
     /**
      * @param AuthorizationCheckerInterface $authorizationChecker
      * @param TokenStorageInterface         $securityToken
-     * @param                               $translator
+     * @param TranslatorInterface           $translator
      * @param RouterInterface               $router
-     * @param EntityManagerInterface        $em
+     * @param EntityManagerInterface        $entityManager
      * @param Environment                   $twig
      */
     public function __construct(
@@ -85,7 +87,7 @@ class DatatableFactory
         TokenStorageInterface         $securityToken,
                                       $translator,
         RouterInterface               $router,
-        EntityManagerInterface        $em,
+        EntityManagerInterface        $entityManager,
         Environment                   $twig,
     ) {
         $this->authorizationChecker = $authorizationChecker;
@@ -95,16 +97,16 @@ class DatatableFactory
             throw new InvalidArgumentException(
                 sprintf(
                     'The $translator argument of %s must be an instance of %s, a %s was given.',
-                    static::class,
+                    __CLASS__,
                     TranslatorInterface::class,
-                    get_class($translator),
+                    get_debug_type($translator),
                 ),
             );
         }
-        $this->translator = $translator;
-        $this->router     = $router;
-        $this->em         = $em;
-        $this->twig       = $twig;
+        $this->translator    = $translator;
+        $this->router        = $router;
+        $this->entityManager = $entityManager;
+        $this->twig          = $twig;
     }
 
     //-------------------------------------------------
@@ -112,13 +114,13 @@ class DatatableFactory
     //-------------------------------------------------
 
     /**
-     * @param string $class
+     * @param class-string<DatatableInterface> $class
      *
      * @return DatatableInterface
      * @throws Exception
      *
      */
-    public function create($class)
+    public function create($class): DatatableInterface
     {
         if (!is_string($class)) {
             $type = gettype($class);
@@ -136,7 +138,7 @@ class DatatableFactory
                 $this->securityToken,
                 $this->translator,
                 $this->router,
-                $this->em,
+                $this->entityManager,
                 $this->twig,
             );
         }

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace Sg\DatatablesBundle\Datatable;
 
@@ -15,7 +16,9 @@ namespace Sg\DatatablesBundle\Datatable;
 interface RowsPreloaderInterface
 {
     /**
-     * @param array $rows all rows of the current page, after DQL/custom-data normalization
+     * @param array<int, mixed> $rows all rows of the current page, after DQL/custom-data normalization
+     *
+     * @return void
      */
-    public function preloadRows(array $rows);
+    public function preloadRows(array $rows): void;
 }

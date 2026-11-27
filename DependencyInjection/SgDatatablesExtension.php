@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -12,6 +13,7 @@
 namespace Sg\DatatablesBundle\DependencyInjection;
 
 use Exception;
+use Override;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -21,12 +23,13 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 /**
  * Class SgDatatablesExtension
  */
-class SgDatatablesExtension extends Extension implements PrependExtensionInterface
+final class SgDatatablesExtension extends Extension implements PrependExtensionInterface
 {
     /**
      * {@inheritdoc}
      * @throws Exception
      */
+    #[Override]
     public function load(array $configs, ContainerBuilder $container): void
     {
         $configuration = new Configuration();
@@ -41,6 +44,7 @@ class SgDatatablesExtension extends Extension implements PrependExtensionInterfa
     /**
      * {@inheritdoc}
      */
+    #[Override]
     public function prepend(ContainerBuilder $container): void
     {
         $container->prependExtensionConfig(

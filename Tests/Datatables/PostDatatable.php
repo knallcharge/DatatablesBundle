@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -11,8 +12,11 @@
 
 namespace Sg\DatatablesBundle\Tests\Datatables;
 
+use Doctrine\DBAL\Types\Exception\TypesException;
 use Exception;
 use NumberFormatter;
+use Override;
+use Psr\Cache\InvalidArgumentException;
 use Sg\DatatablesBundle\Datatable\AbstractDatatable;
 use Sg\DatatablesBundle\Datatable\Column\ActionColumn;
 use Sg\DatatablesBundle\Datatable\Column\AttributeColumn;
@@ -26,13 +30,17 @@ use Sg\DatatablesBundle\Datatable\Column\VirtualColumn;
 /**
  * Class PostDatatable
  */
-class PostDatatable extends AbstractDatatable
+final class PostDatatable extends AbstractDatatable
 {
     /**
      * {@inheritdoc}
-     * @throws Exception
+     *
+     * @param array<string, mixed> $options
+     *
+     * @throws Exception|InvalidArgumentException|TypesException
      */
-    public function buildDatatable(array $options = [])
+    #[Override]
+    public function buildDatatable(array $options = []): void
     {
         $this->ajax->set([
                              'url'    => '',
@@ -81,7 +89,8 @@ class PostDatatable extends AbstractDatatable
     /**
      * {@inheritdoc}
      */
-    public function getEntity()
+    #[Override]
+    public function getEntity(): string
     {
         return 'AppBundle\Entity\Post';
     }
@@ -89,7 +98,8 @@ class PostDatatable extends AbstractDatatable
     /**
      * {@inheritdoc}
      */
-    public function getName()
+    #[Override]
+    public function getName(): string
     {
         return 'post_datatable';
     }

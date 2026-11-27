@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /*
  * This file is part of the SgDatatablesBundle package.
@@ -18,7 +19,7 @@ use function is_int;
 /**
  * Class Helper
  */
-class Helper
+final class Helper
 {
     /**
      * Generate a unique ID.
@@ -28,27 +29,26 @@ class Helper
      * @return string
      * @throws RandomException
      */
-    public static function generateUniqueID($prefix = '')
+    public static function generateUniqueID($prefix = ''): string
     {
         $id = sha1(microtime(true) . random_int(10000, 90000));
 
-        return $prefix ? $prefix . '-' . $id : $id;
+        return $prefix !== '' ? $prefix . '-' . $id : $id;
     }
 
     /**
      * Returns a array notated property path for the Accessor.
      *
-     * @param string      $data
-     * @param string|null $value
+     * @param string $data
      *
-     * @return string
+     * @return array{0: string, 1: string|null}
      */
-    public static function getDataPropertyPath($data, &$value = null)
+    public static function getDataPropertyPath($data): array
     {
         // handle nested array case
-        if (is_int(strpos($data, '[')) === true) {
-            $before = strstr($data, '[', true);
-            $value  = strstr($data, ']');
+        if (is_int(mb_strpos($data, '[')) === true) {
+            $before = mb_strstr($data, '[', true);
+            $value  = mb_strstr($data, ']');
 
             // remove needle
             $value = str_replace('].', '', $value);
@@ -56,10 +56,12 @@ class Helper
             $value = '[' . str_replace('.', '][', $value) . ']';
 
             $data = $before;
+        } else {
+            $value = null;
         }
 
         // e.g. 'createdBy.allowed' => [createdBy][allowed]
-        return '[' . str_replace('.', '][', $data) . ']';
+        return ['[' . str_replace('.', '][', $data) . ']', $value];
     }
 
     /**
